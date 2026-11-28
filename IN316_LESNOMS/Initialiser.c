@@ -150,9 +150,14 @@ struct image *allouer_memoire_image(int largeur, int hauteur){          // Fonct
         return NULL;
     }
 
-    img -> rouge = malloc(img -> largeur * sizeof(int)); 
-    img -> vert = malloc(img -> largeur * sizeof(int)); 
-    img -> bleu = malloc(img -> largeur * sizeof(int)); 
+    img->hauteur=hauteur;    //On met dans img les valeurs de tailles
+    img->largeur=largeur;
+
+    //On alloue de la mémoire en hauteur et largeur pour chaque composante rgb 
+    
+    img -> rouge = malloc(img -> hauteur * sizeof(int)); 
+    img -> vert = malloc(img -> hauteur * sizeof(int)); 
+    img -> bleu = malloc(img -> hauteur * sizeof(int)); 
     if (img -> rouge == NULL || img -> vert == NULL || img -> bleu == NULL) {
         libere_image(img);
         return NULL;
@@ -161,9 +166,9 @@ struct image *allouer_memoire_image(int largeur, int hauteur){          // Fonct
     int i;
 
     for (i = 0; i < img -> hauteur; i++){
-        img -> rouge[i] = malloc(img -> hauteur * sizeof(int *));
-        img -> vert[i] = malloc(img -> hauteur * sizeof(int *));  
-        img -> bleu[i] = malloc(img -> hauteur * sizeof(int *));
+        img -> rouge[i] = malloc(img -> largeur * sizeof(int *));
+        img -> vert[i] = malloc(img -> largeur * sizeof(int *));  
+        img -> bleu[i] = malloc(img -> largeur * sizeof(int *));
 
         if (img -> rouge[i] == NULL || img -> vert[i] == NULL || img -> bleu[i] == NULL) {
             libere_image(img);
