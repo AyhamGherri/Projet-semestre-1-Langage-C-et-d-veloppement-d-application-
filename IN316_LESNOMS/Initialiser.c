@@ -24,6 +24,7 @@ struct image {
     int** bleu;
 };
 
+//Partie création de dossier
 
 int verifie_dossier(const char *chemin){                        // Fonction qui permet de vérifier si un dossier existe ou non
     struct stat info;                                           // Crée la variable "info" vide qui pourra stocker les informations d'un fichier
@@ -62,6 +63,8 @@ void test_dossier(){                                                            
     printf("BASE_PPM existe : %d\n", verifie_dossier("BASE_PPM"));              // Avec la fonction verifie_dossier on verifie si BASE_PPM existe bien grâce a la fonction cree_dossier
     printf("BASE_PPM/4x3 existe : %d\n", verifie_dossier("BASE_PPM/4x3"));      // De même avec un exemple de BASE_PPM/4x3
 }
+
+//Partie convertion et ouverture en PPM
 
 
 void sauter_commntaire(FILE *fichier){          // Fonction qui permet de sauter les commentaires 
