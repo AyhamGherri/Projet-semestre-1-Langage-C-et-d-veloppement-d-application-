@@ -7,6 +7,7 @@
 #include "sys/stat.h"
 #include "sys/types.h"
 #include "string.h"
+#include "ctype.h"
 
 
 #define LARGEUR 1024
@@ -30,12 +31,12 @@ int verifie_dossier(const char *chemin){                        // Fonction qui 
 }
 
 
-void cree_dossier(){                        // Fonction qui permet de crée un dossier si celui ci n'existe pas
-    if (!verifie_dossier("IMAGE/BASE_PPM")){      // Utilise la fonction Verifie_dossier pour voir si le dossier "BASE_PPM" existe
-        mkdir("IMAGE/BASE_PPM", 0755);            // Si il n'existe pas, on le crée  
+void cree_dossier(){                                // Fonction qui permet de crée un dossier si celui ci n'existe pas
+    if (!verifie_dossier("IMAGE/BASE_PPM")){        // Utilise la fonction Verifie_dossier pour voir si le dossier "BASE_PPM" existe
+        mkdir("IMAGE/BASE_PPM", 0755);              // Si il n'existe pas, on le crée  
     }
     
-    char *taille[9]={                       // Crée un tableau contenant des chaînes de caractère pour les tailles que chaque image doivent faire
+    char *taille[9]={                               // Crée un tableau contenant des chaînes de caractère pour les tailles que chaque image doivent faire
         "IMAGE/BASE_PPM/1024x768",
         "IMAGE/BASE_PPM/512x384",
         "IMAGE/BASE_PPM/256x192",
@@ -63,8 +64,26 @@ void test_dossier(){                                                            
 }
 
 
-void sauter_commntaire(FILE *fichier){
-    // rien a écrire ici
+void sauter_commntaire(FILE *fichier){          // Fonction qui permet de sauter les commentaires 
+    while (1){                                  // On rentre dans une boucle pour vérifier chaque élément 
+        int c = fgetc(fichier);                 // On définit une variable c qui lit le caractère
+
+        if (c == EOF){                          // On vérifie si on est a la fin du fichier 
+            return;                             // Si oui, on sort de la fonction
+        }
+        else if (c == '#'){                     // sinon, on vérifie si le caractère lu est un # (les commentaires commencent par un #)
+            while (c != '\n' && c != EOF){      // Si oui, tant qu'on ne retourne pas a la ligne (pour marquer la fin du commentaire) ou qu'on n'est pas à la fin du fichier
+                c = fgetc(fichier);             // On avance 
+            }
+        }
+        else if (isspace(c)){                   // Sinon, on vérifie avec isspace si on a un espace, une tabulation, un retour à la ligne
+                                                // Si il y a, juste on passe au caractère suivant 
+        }
+        else {                                  
+            ungetc(c, fichier);                 // Sinon, on remet le caractère dans le flux
+            return;                             // Et on quitte la fonction 
+        }
+    }
 }
 
 
@@ -170,17 +189,13 @@ void test_conversion(){
 }
 
 
-int lire_image_ppm(const char *nom){                                          // Fonction qui permet de lire l'image qu'on vient de convertir en ppm
-    FILE *fichier;
-
-    struct image *img = malloc(sizeof(struct image));
-    fichier = fopen(nom, "r");
+int lire_image(const char *nom){                                          // Fonction qui permet de lire l'image qu'on vient de convertir en ppm
+    FILE *fichier = fopen(nom, "r");
     if (fichier == NULL){
         printf("Erreur lors de l'ouverture du fichier %s\n", nom);
-        exit(1);
+        return NULL;
     }
 
-    
 }
 
 // fonction de la question 3 (h) qui permet de stocker les 
