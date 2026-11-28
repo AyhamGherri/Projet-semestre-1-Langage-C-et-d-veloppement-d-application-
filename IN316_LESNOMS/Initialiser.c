@@ -87,16 +87,28 @@ void sauter_commntaire(FILE *fichier){          // Fonction qui permet de sauter
 }
 
 
-void lire_entete(FILE *fichier, struct image *img){
-    char magic[3];
+int lire_entete(FILE *fichier, struct image *img){                              // Fonctio qui permet de lire l'en-tête du fichier PPM et de ranger largeur, hauteur et range dans la structure image
+    char magic[3];                                                              // On crée une chaîne de caractère de 3 éléments (2 caractères + '\0')
 
-    fscanf(fichier, "%s", magic);
+    if (fscanf(fichier, "%s", magic) != 1){                                     // On vérifie que les 3 premiers éléments soient bien lu (normalement P3\0 devrait être lu), si rien n'est lu on arrete 
+        return 0;                                                             
+    }
+    if (strcmp(magic, "P3") != 0){                                              // On compare magic a P3, si on magic est égal a P3 alors on passe à la suite 
+        printf("Le fichier n'est pas au format PPM\n");
+        return 0;
+    }
 
-    sauter_commntaire(fichier);
+    sauter_commntaire(fichier);                                                 // Si il y a un commentaire, on le saute 
+    if (fscanf(fichier, "%d %d", &img -> largeur, &img -> hauteur) != 2){       // On lit la largeur et la hauteur 
+        return 0;
+    }
 
-    fscanf(fichier, "%d %d %d", &img -> largeur, &img -> hauteur, &(img -> range));
+    sauter_commntaire(fichier);                                                 // Si il y a un commentaire, on le saute 
+    if (fscanf(fichier, "%d", &img -> range) != 1){                             // On lit le range 
+        return 0;
+    }
 
-    sauter_commntaire(fichier); 
+    return 1;
 }
 
 
