@@ -201,13 +201,13 @@ void test_conversion(){
 }
 
 
-int lire_image(const char *nom){                                          // Fonction qui permet de lire l'image qu'on vient de convertir en ppm
+FILE *lire_image(const char *nom){                                          // Fonction qui permet de lire l'image qu'on vient de convertir en ppm
     FILE *fichier = fopen(nom, "r");
     if (fichier == NULL){
         printf("Erreur lors de l'ouverture du fichier %s\n", nom);
         return NULL;
     }
-
+    return fichier;
 }
 
 // fonction de la question 3 (h) qui permet de stocker les 
