@@ -98,9 +98,9 @@ void convertir_ppm(const char *nom){                                            
     free(nouveau);                                                                                                  // Maintenantr qu'on a convertie notre image en PPM on peut libérer "nouveau"
 }
 
-//Ouverture et lecture des images en PPM
+//Ouverture, lecture  et allocation de mémoire pour les images en PPM
 
-FILE *lire_image(const char *nom){                                          // Fonction qui permet de lire l'image qu'on vient de convertir en ppm
+FILE *ouverture_fichier_ppm(const char *nom){                                          // Fonction qui permet de lire l'image qu'on vient de convertir en ppm
     FILE *fichier = fopen(nom, "r");
     if (fichier == NULL){
         printf("Erreur lors de l'ouverture du fichier %s\n", nom);
@@ -156,46 +156,16 @@ int lire_entete(FILE *fichier, struct image *img){                              
     return 1;
 }
 
-//Partie de gestion de mémoire
-
-
-struct image *allouer_memoire_image(int largeur, int hauteur){          // Fonction qui permet d'allouer de la mémoire 
-    struct image *img = malloc(sizeof(struct image));
-
-    if (img == NULL){
-        printf("Erreur lors de l'allocation de la mémoire\n");
-        return NULL;
-    }
-
-    img->hauteur=hauteur;    //On met dans img les valeurs de tailles
-    img->largeur=largeur;
-
-    //On alloue de la mémoire en hauteur et largeur pour chaque composante rgb 
-    
-    img -> rouge = malloc(img -> hauteur * sizeof(int)); 
-    img -> vert = malloc(img -> hauteur * sizeof(int)); 
-    img -> bleu = malloc(img -> hauteur * sizeof(int)); 
-    if (img -> rouge == NULL || img -> vert == NULL || img -> bleu == NULL) {
-        libere_image(img);
-        return NULL;
-    }
-
-    int i;
-
-    for (i = 0; i < img -> hauteur; i++){
-        img -> rouge[i] = malloc(img -> largeur * sizeof(int *));
-        img -> vert[i] = malloc(img -> largeur * sizeof(int *));  
-        img -> bleu[i] = malloc(img -> largeur * sizeof(int *));
-
-        if (img -> rouge[i] == NULL || img -> vert[i] == NULL || img -> bleu[i] == NULL) {
-            libere_image(img);
-            return NULL;
+int lire_pixel(FILE *fichier, struct image *img ) {
+    for (int i = 0; i < img->hauteur; i++) {
+        for (int k = 0; k < img->largeur; k++) {
+            fscanf( fichier, "%d %d %d", &img->rouge[i][k] &img->vert[i][k] &img->bleu[i][k]);
         }
     }
-
+}
 }
 
-void libere_image(struct image *img){           // Fonction qui permet de liberer l'image si celle ci 
+void libere_image(struct image *img){           // Fonction qui permet de liberer l'image 
     if (img == NULL){
         return;
     }
@@ -221,6 +191,48 @@ void libere_image(struct image *img){           // Fonction qui permet de libere
     free(img);
 }
 
+
+
+void allouer_memoire_image(struct image *img){          // Fonction qui permet d'allouer de la mémoire 
+
+    if (img == NULL){
+        printf("Erreur lors de l'allocation de la mémoire\n");
+        return NULL;
+    }
+
+    //On alloue de la mémoire en hauteur et largeur pour chaque composante rgb 
+    
+    img -> rouge = malloc(img -> hauteur * sizeof(int)); 
+    img -> vert = malloc(img -> hauteur * sizeof(int)); 
+    img -> bleu = malloc(img -> hauteur * sizeof(int)); 
+    if (img -> rouge == NULL || img -> vert == NULL || img -> bleu == NULL) {
+        libere_image(img);
+        return NULL;
+    }
+
+    int i;
+
+    for (i = 0; i < img -> hauteur; i++){
+        img -> rouge[i] = malloc(img -> largeur * sizeof(int *));
+        img -> vert[i] = malloc(img -> largeur * sizeof(int *));  
+        img -> bleu[i] = malloc(img -> largeur * sizeof(int *));
+
+        if (img -> rouge[i] == NULL || img -> vert[i] == NULL || img -> bleu[i] == NULL) {
+            libere_image(img);
+            return NULL;
+        }
+    }
+
+}
+struct image *lire_image_ppm (char *nom) {
+    struct img;
+    int fichier = ouverture_fichier_ppm(nom);
+    lire_entete(fichier,img);
+    lire_pixel(fichier,img);
+    allouer_memoire_image(img)
+    fclose(fichier);
+    return img;
+}
 
 
 //Fonction de Test
