@@ -158,32 +158,6 @@ int lire_entete(FILE *fichier, struct image *img){                              
 
 //Partie de gestion de mémoire
 
-void libere_image(struct image *img){           // Fonction qui permet de liberer l'image si celle ci 
-    if (img == NULL){
-        return;
-    }
-
-    int i; 
-    
-    for (i = 0; i < img -> hauteur; i++){
-        if (img -> rouge != NULL){
-            free(img -> rouge[i]);
-        }
-        if (img -> vert != NULL){
-            free(img -> vert[i]);
-        }
-        if (img -> bleu != NULL){
-            free(img -> bleu[i]);
-        }
-    }
-
-    free(img -> rouge);
-    free(img -> vert);
-    free(img -> bleu);
-
-    free(img);
-}
-
 
 struct image *allouer_memoire_image(int largeur, int hauteur){          // Fonction qui permet d'allouer de la mémoire 
     struct image *img = malloc(sizeof(struct image));
@@ -220,6 +194,34 @@ struct image *allouer_memoire_image(int largeur, int hauteur){          // Fonct
     }
 
 }
+
+void libere_image(struct image *img){           // Fonction qui permet de liberer l'image si celle ci 
+    if (img == NULL){
+        return;
+    }
+
+    int i; 
+    
+    for (i = 0; i < img -> hauteur; i++){
+        if (img -> rouge != NULL){
+            free(img -> rouge[i]);
+        }
+        if (img -> vert != NULL){
+            free(img -> vert[i]);
+        }
+        if (img -> bleu != NULL){
+            free(img -> bleu[i]);
+        }
+    }
+
+    free(img -> rouge);
+    free(img -> vert);
+    free(img -> bleu);
+
+    free(img);
+}
+
+
 
 //Fonction de Test
 void test_conversion(){
