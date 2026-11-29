@@ -196,7 +196,7 @@ void allouer_memoire_image(struct image *img){          // Fonction qui permet d
 
     if (img == NULL){
         printf("Erreur lors de l'allocation de la mémoire\n");
-        return NULL;
+        return -1;
     }
 
     //On alloue de la mémoire en hauteur et largeur pour chaque composante rgb 
@@ -206,7 +206,7 @@ void allouer_memoire_image(struct image *img){          // Fonction qui permet d
     img -> bleu = malloc(img -> hauteur * sizeof(int)); 
     if (img -> rouge == NULL || img -> vert == NULL || img -> bleu == NULL) {
         libere_image(img);
-        return NULL;
+        return -1;
     }
 
     int i;
@@ -218,7 +218,7 @@ void allouer_memoire_image(struct image *img){          // Fonction qui permet d
 
         if (img -> rouge[i] == NULL || img -> vert[i] == NULL || img -> bleu[i] == NULL) {
             libere_image(img);
-            return NULL;
+            return -1;
         }
     }
 
