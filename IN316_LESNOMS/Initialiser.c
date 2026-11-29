@@ -27,6 +27,18 @@ struct image {
 //Partie création de dossier
 
 
+int verifie_dossier(const char *chemin){                        // Fonction qui permet de vérifier si un dossier existe ou non
+    struct stat info;                                           // Crée la variable "info" vide qui pourra stocker les informations d'un fichier
+    return stat(chemin, &info) == 0 && S_ISDIR(info.st_mode);   // Récupère les données du fichier et les stocks dans "info" ET vérifie si il s'agit bien d'un dossier.
+}
+
+void test_dossier(){                                                            // Fonction qui nous permet de tester si la création de dossier fonctionne bien
+    cree_dossier();                                                             // On appel la fonction cree_dossier
+
+    printf("test des dossers :\n");                             
+    printf("BASE_PPM existe : %d\n", verifie_dossier("BASE_PPM"));              // Avec la fonction verifie_dossier on verifie si BASE_PPM existe bien grâce a la fonction cree_dossier
+    printf("BASE_PPM/4x3 existe : %d\n", verifie_dossier("BASE_PPM/4x3"));      // De même avec un exemple de BASE_PPM/4x3
+}
 
 void cree_dossier(){                                // Fonction qui permet de crée un dossier si celui ci n'existe pas
     if (!verifie_dossier("IMAGE/BASE_PPM")){        // Utilise la fonction Verifie_dossier pour voir si le dossier "BASE_PPM" existe
@@ -214,20 +226,6 @@ void test_conversion(){
     printf("test de la conversion :\n");
     convertir_ppm("ArcDeTriomphe.jpg");
 }
-
-int verifie_dossier(const char *chemin){                        // Fonction qui permet de vérifier si un dossier existe ou non
-    struct stat info;                                           // Crée la variable "info" vide qui pourra stocker les informations d'un fichier
-    return stat(chemin, &info) == 0 && S_ISDIR(info.st_mode);   // Récupère les données du fichier et les stocks dans "info" ET vérifie si il s'agit bien d'un dossier.
-}
-
-void test_dossier(){                                                            // Fonction qui nous permet de tester si la création de dossier fonctionne bien
-    cree_dossier();                                                             // On appel la fonction cree_dossier
-
-    printf("test des dossers :\n");                             
-    printf("BASE_PPM existe : %d\n", verifie_dossier("BASE_PPM"));              // Avec la fonction verifie_dossier on verifie si BASE_PPM existe bien grâce a la fonction cree_dossier
-    printf("BASE_PPM/4x3 existe : %d\n", verifie_dossier("BASE_PPM/4x3"));      // De même avec un exemple de BASE_PPM/4x3
-}
-
 
 
 // fonction de la question 3 (h) qui permet de stocker les 
