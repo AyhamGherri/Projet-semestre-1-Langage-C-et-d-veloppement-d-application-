@@ -228,7 +228,7 @@ struct image *lire_image_ppm (char *nom) {
     int fichier = ouverture_fichier_ppm(nom);
     lire_entete(fichier,img);
     lire_pixel(fichier,img);
-    allouer_memoire_image(img)
+    allouer_memoire_image(img);
     fclose(fichier);
     return img;
 }
