@@ -163,7 +163,6 @@ int lire_pixel(FILE *fichier, struct image *img ) {
         }
     }
 }
-}
 
 void libere_image(struct image *img){           // Fonction qui permet de liberer l'image 
     if (img == NULL){
