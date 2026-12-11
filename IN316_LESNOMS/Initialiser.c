@@ -24,6 +24,8 @@ struct image {
     int** bleu;
 };
 
+// PENSER A TOUJOURS METTRE DES RETURN -1 POUR LES ERREURS
+
 //Partie création de dossier
 
 
@@ -32,13 +34,6 @@ int verifie_dossier(const char *chemin){                        // Fonction qui 
     return stat(chemin, &info) == 0 && S_ISDIR(info.st_mode);   // Récupère les données du fichier et les stocks dans "info" ET vérifie si il s'agit bien d'un dossier.
 }
 
-void test_dossier(){                                                            // Fonction qui nous permet de tester si la création de dossier fonctionne bien
-    cree_dossier();                                                             // On appel la fonction cree_dossier
-
-    printf("test des dossers :\n");                             
-    printf("BASE_PPM existe : %d\n", verifie_dossier("BASE_PPM"));              // Avec la fonction verifie_dossier on verifie si BASE_PPM existe bien grâce a la fonction cree_dossier
-    printf("BASE_PPM/4x3 existe : %d\n", verifie_dossier("BASE_PPM/4x3"));      // De même avec un exemple de BASE_PPM/4x3
-}
 
 void cree_dossier(){                                // Fonction qui permet de crée un dossier si celui ci n'existe pas
     if (!verifie_dossier("IMAGE/BASE_PPM")){        // Utilise la fonction Verifie_dossier pour voir si le dossier "BASE_PPM" existe
@@ -136,32 +131,83 @@ int lire_entete(FILE *fichier, struct image *img){                              
     char magic[3];                                                              // On crée une chaîne de caractère de 3 éléments (2 caractères + '\0')
 
     if (fscanf(fichier, "%s", magic) != 1){                                     // On vérifie que les 3 premiers éléments soient bien lu (normalement P3\0 devrait être lu), si rien n'est lu on arrete 
-        return 0;                                                             
+        return -1;                                                             
     }
     if (strcmp(magic, "P3") != 0){                                              // On compare magic a P3, si on magic est égal a P3 alors on passe à la suite 
         printf("Le fichier n'est pas au format PPM\n");
-        return 0;
+        return -1;
     }
 
     sauter_commntaire(fichier);                                                 // Si il y a un commentaire, on le saute 
     if (fscanf(fichier, "%d %d", &img -> largeur, &img -> hauteur) != 2){       // On lit la largeur et la hauteur 
-        return 0;
+        return -1;
     }
 
     sauter_commntaire(fichier);                                                 // Si il y a un commentaire, on le saute 
     if (fscanf(fichier, "%d", &img -> range) != 1){                             // On lit le range 
-        return 0;
+        return -1;
     }
 
-    return 1;
+    return 0;
 }
 
-int lire_pixel(FILE *fichier, struct image *img ) {
+int allouer_pixel(FILE *fichier, struct image *img ) {
+
+    if (fichier == NULL) {
+        printf("Erreur fichier");
+        return -1;
+    }
+
+    if (img == NULL) {
+        printf("Erreur image");
+        return -1;
+    }
+    if (img->rouge == NULL || img->vert == NULL || img->bleu == NULL) {
+        printf("Erreur, image non allouer");
+        return -1;
+    }
+    
     for (int i = 0; i < img->hauteur; i++) {
         for (int k = 0; k < img->largeur; k++) {
-            fscanf( fichier, "%d %d %d", &img->rouge[i][k] &img->vert[i][k] &img->bleu[i][k]);
+            //On pourrait rajouter le une vérification que le fscanf est bien égale a 3 mais je pense que c'est inutiles car on considere que l'ouverture ppm c'est bien passer
+            fscanf( fichier, "%d %d %d", &img->rouge[i][k], &img->vert[i][k], &img->bleu[i][k]);
         }
     }
+    return 0;
+}
+
+int allouer_memoire_image(struct image *img){          // Fonction qui permet d'allouer de la mémoire 
+
+    if (img == NULL){
+        printf("Erreur lors de l'allocation de la mémoire\n");
+        return -1;
+    }
+    if (img->hauteur == 0 || img->largeur == 0) {
+        printf("Dimension invalides");
+        return -1;
+    }
+    //On alloue de la mémoire en hauteur et largeur pour chaque composante rgb 
+    
+    img -> rouge = malloc(img -> hauteur * sizeof(int *)); 
+    img -> vert = malloc(img -> hauteur * sizeof(int *)); 
+    img -> bleu = malloc(img -> hauteur * sizeof(int *)); 
+    if (img -> rouge == NULL || img -> vert == NULL || img -> bleu == NULL) {
+
+        return -1;
+    }
+
+    int i;
+
+    for (i = 0; i < img -> hauteur; i++){
+        img -> rouge[i] = malloc(img -> largeur * sizeof(int ));
+        img -> vert[i] = malloc(img -> largeur * sizeof(int ));  
+        img -> bleu[i] = malloc(img -> largeur * sizeof(int ));
+
+        if (img -> rouge[i] == NULL || img -> vert[i] == NULL || img -> bleu[i] == NULL) {
+            return -1;
+        }
+    }
+    return 0;
 }
 
 void libere_image(struct image *img){           // Fonction qui permet de liberer l'image 
@@ -191,44 +237,58 @@ void libere_image(struct image *img){           // Fonction qui permet de libere
 }
 
 
-
-void allouer_memoire_image(struct image *img){          // Fonction qui permet d'allouer de la mémoire 
-
-    if (img == NULL){
-        printf("Erreur lors de l'allocation de la mémoire\n");
-        return -1;
-    }
-
-    //On alloue de la mémoire en hauteur et largeur pour chaque composante rgb 
-    
-    img -> rouge = malloc(img -> hauteur * sizeof(int)); 
-    img -> vert = malloc(img -> hauteur * sizeof(int)); 
-    img -> bleu = malloc(img -> hauteur * sizeof(int)); 
-    if (img -> rouge == NULL || img -> vert == NULL || img -> bleu == NULL) {
-        libere_image(img);
-        return -1;
-    }
-
-    int i;
-
-    for (i = 0; i < img -> hauteur; i++){
-        img -> rouge[i] = malloc(img -> largeur * sizeof(int *));
-        img -> vert[i] = malloc(img -> largeur * sizeof(int *));  
-        img -> bleu[i] = malloc(img -> largeur * sizeof(int *));
-
-        if (img -> rouge[i] == NULL || img -> vert[i] == NULL || img -> bleu[i] == NULL) {
-            libere_image(img);
-            return -1;
-        }
-    }
-
-}
 struct image *lire_image_ppm (char *nom) {
-    struct img;
-    int fichier = ouverture_fichier_ppm(nom);
-    lire_entete(fichier,img);
-    lire_pixel(fichier,img);
-    allouer_memoire_image(img);
+    //On ouvre le fichier
+    FILE* fichier = ouverture_fichier_ppm(nom);
+    if (fichier == NULL) {
+        printf("Fichier NULL");
+        return NULL;
+    }
+
+    // on alloue la mémoire pour acceuilir l'image
+    struct image *img = malloc(sizeof(struct image));
+    
+    if (img== NULL) {
+        printf("Allocation mémoire impossible");
+        fclose(fichier);
+        return NULL;
+    }
+
+    //On initialise a NULL car si on trouve une erreur et que l'on free() un pointeur pas initialiser on aura une erreur.
+    img->rouge = NULL;
+    img->vert = NULL;
+    img->bleu = NULL;
+
+    //on lit l'entete
+    if (lire_entete(fichier,img)==-1) {
+        printf("Entete non valide");
+        fclose(fichier);
+        free(img);
+        return NULL;
+    }
+
+    //lire_entete(fichier,img);
+
+    //on alloue la mémoire pour acceuilir l'image
+    if (allouer_memoire_image(img)==-1) {
+        printf("Erreur allocation largeur et hauteur de l'image");
+        fclose(fichier);
+        libere_image(img);
+        return NULL;
+    }
+
+    //allouer_memoire_image(img);
+
+    //on alloue chaque pixel de l'image
+    if (allouer_pixel(fichier,img)==-1) {
+        printf("Erreur allocation pixel de l'image");
+        fclose(fichier);
+        libere_image(img);
+        return NULL;
+    }
+
+    //allouer_pixel(fichier,img);
+
     fclose(fichier);
     return img;
 }
@@ -278,9 +338,24 @@ int chemin_de_chaque_image(char *chem) {
 
 
 int main(){
-    test_dossier();
-    test_conversion();
-    // test_allocation();
+    //Pour l'instatn c'est juste un teste du début
+    struct image *img = lire_image_ppm("test.ppm");
+    if (img == NULL) {
+        printf("ERREUR");
+        return 1;
+    }
+
+    for (int i = 0; i < img->hauteur; i++) {
+        for (int j = 0; j < img->largeur; j++) {
+            printf("Pixel [%d][%d] : R=%d, G=%d, B=%d\n",
+                   i, j,
+                   img->rouge[i][j],
+                   img->vert[i][j],
+                   img->bleu[i][j]);
+        }
+    }
+    
+    libere_image(img);
 
     return 0;
 }
