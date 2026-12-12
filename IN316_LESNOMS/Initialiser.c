@@ -59,21 +59,13 @@ void cree_dossier(){                                // Fonction qui permet de cr
     }
 }
 
-void test_dossier(){                                                            // Fonction qui nous permet de tester si la création de dossier fonctionne bien
-    cree_dossier();                                                             // On appel la fonction cree_dossier
-
-    printf("test des dossers :\n");                             
-    printf("BASE_PPM existe : %d\n", verifie_dossier("BASE_PPM"));              // Avec la fonction verifie_dossier on verifie si BASE_PPM existe bien grâce a la fonction cree_dossier
-    printf("BASE_PPM/4x3 existe : %d\n", verifie_dossier("BASE_PPM/4x3"));      // De même avec un exemple de BASE_PPM/4x3
-}
-
 //Convertion PPM
 
-void convertir_ppm(const char *nom){                                                                                // Fonction qui permet de transformer une image de n'importe quelle format en image.ppm, elle prend en paramatrère une chaîne de caractère qui correspond au nom de notre fichier (on ne veut pas la modifier donc on met const)
+int convertir_ppm(const char *nom){                                                                                // Fonction qui permet de transformer une image de n'importe quelle format en image.ppm, elle prend en paramatrère une chaîne de caractère qui correspond au nom de notre fichier (on ne veut pas la modifier donc on met const)
     char *nouveau = malloc(strlen(nom) + 1);                                                                        // On crée une nouvelle chaîne de caractère qui va stocker en mémoire une copie du nom de l'image (on met le + 1 pour bien prendre en compte le "\0" qui est à la fin de la chaine de caractère)
     if (nouveau == NULL){                                                                                           // On vérifie si nouveau a bien été allouer
         printf("Erreur lors de l'allocation de la mémoire\n");
-        return;                                                                                                     // si non alos on quitte la fonction 
+        return -1;                                                                                                     // si non alos on quitte la fonction 
     }
     strcpy(nouveau, nom);                                                                                           // On copie le nom de l'image dans notre variable "nouveau"
 
@@ -83,14 +75,17 @@ void convertir_ppm(const char *nom){                                            
     }
 
     char commande[250];                                                                                             // On définit une chaine de caractère "commande" qui va stocker la commande magick qui va être écrite dans le terminale 
-    snprintf(commande, sizeof commande, "magick IMAGE/BASE/%s -compress none BASE_PPM/%s.ppm", nom, nouveau);       // On écrit dans "commande" la commande magick qui va stocker notre nouvelle image PPM dans le dossier "BASE_PPM" et va s'assurer avec "-compress none" que c'est bien en P3 
+    snprintf(commande, sizeof commande, "magick IMAGE/BASE/%s -compress none IMAGE/BASE_PPM/%s.ppm", nom, nouveau);       // On écrit dans "commande" la commande magick qui va stocker notre nouvelle image PPM dans le dossier "BASE_PPM" et va s'assurer avec "-compress none" que c'est bien en P3 
 
     int res = system(commande);                                                                                     // execute dans le terminale la commande de notre chaine de caractère "commande", elle convertie donc le fichier en PPM
     if (res != 0){                                                                                                  // On vérifie si l'image a bien été convertie 
         printf("Erreur lors de la conversion de l'image %s\n", nom);                                                //si non on affiche un message d'erreur et on continue jusqu'au free(nouveau)
+        free(nouveau);
+        return -1;
     }
 
     free(nouveau);                                                                                                  // Maintenantr qu'on a convertie notre image en PPM on peut libérer "nouveau"
+    return -1;
 }
 
 //Ouverture, lecture  et allocation de mémoire pour les images en PPM
@@ -294,12 +289,6 @@ struct image *lire_image_ppm (char *nom) {
 }
 
 
-//Fonction de Test
-void test_conversion(){
-    printf("test de la conversion :\n");
-    convertir_ppm("ArcDeTriomphe.jpg");
-}
-
 
 // fonction de la question 3 (h) qui permet de stocker les 
 
@@ -330,32 +319,15 @@ void moyenne_images(struct image *img, int **rouge, int **vert, int **bleu) {
 
 }
 
-// fonction qui permet de crée le chemin jusqu'a l'image que l'on doit afficher.
-
-int chemin_de_chaque_image(char *chem) {
-
-}
 
 
 int main(){
-    //Pour l'instatn c'est juste un teste du début
-    struct image *img = lire_image_ppm("test.ppm");
-    if (img == NULL) {
-        printf("ERREUR");
-        return 1;
-    }
+    cree_dossier();
 
-    for (int i = 0; i < img->hauteur; i++) {
-        for (int j = 0; j < img->largeur; j++) {
-            printf("pixel %d %d : rouge=%d, vert=%d, bleu=%d\n",
-                   i, j,
-                   img->rouge[i][j],
-                   img->vert[i][j],
-                   img->bleu[i][j]);
-        }
+    DIR *dossier = opendir("IMAGE/BASE");
+    if (dossier == NULL) {
+        printf("Erreur dans l'ouvertir du dossier\n");
+        return -1;
     }
-    
-    libere_image(img);
-
     return 0;
 }
