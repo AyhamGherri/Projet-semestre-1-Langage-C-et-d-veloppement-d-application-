@@ -347,7 +347,7 @@ int main(){
 
     for (int i = 0; i < img->hauteur; i++) {
         for (int j = 0; j < img->largeur; j++) {
-            printf("Pixel [%d][%d] : R=%d, G=%d, B=%d\n",
+            printf("pixel %d %d : rouge=%d, vert=%d, bleu=%d\n",
                    i, j,
                    img->rouge[i][j],
                    img->vert[i][j],
