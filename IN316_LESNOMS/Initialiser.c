@@ -373,7 +373,13 @@ struct image *recadrer_image(struct image *img){                                
     return nouv;                                                                    // on renvoie la nouvelle image dans le format 4/3
 }
 
-
+struct image *redimensionner_image(struct image *img){                          // Fonction qui permet de redimensionner une image pour quelle soit en format 1024x768
+    if (img == NULL || img -> largeur <= 0 | img -> hauteur <= 0){              // On vérifie qu'on a bien une image et quelle est dans les bonnes dimensions
+        printf("Erreur l'image est invalide");
+        return NULL;
+    }
+    .......
+}
 
 int main(){
     cree_dossier();
