@@ -37,7 +37,10 @@ int verifie_dossier(const char *chemin){                        // Fonction qui 
 
 void cree_dossier(){                                // Fonction qui permet de crée un dossier si celui ci n'existe pas
     if (!verifie_dossier("IMAGE/BASE_PPM")){        // Utilise la fonction Verifie_dossier pour voir si le dossier "BASE_PPM" existe
-        mkdir("IMAGE/BASE_PPM", 0755);              // Si il n'existe pas, on le crée  
+        if(mkdir("IMAGE/BASE_PPM", 0755) != 0){     // Si il n'existe pas, on le crée et on vérifie que la création a fonctionné
+            printf("Erreur lors de la création du dossier IMAGE/BASE_PPM\n");
+            return -1;
+        }               
     }
     
     char *taille[9]={                               // Crée un tableau contenant des chaînes de caractère pour les tailles que chaque image doivent faire
@@ -52,40 +55,43 @@ void cree_dossier(){                                // Fonction qui permet de cr
         "IMAGE/BASE_PPM/4x3"
     };
 
-    for (int i = 0 ; i < 9 ; i++ ){         // Parcours chaque taille des images
-        if (!verifie_dossier(taille[i])){   // Grâce a la fonction "verifie_dossier" on vérifie si chaque taille existe bien dans les dossiers
-            mkdir(taille[i], 0755);         // Si il n'existe pas, on le crée 
+    for (int i = 0 ; i < 9 ; i++ ){                 // Parcours chaque taille des images
+        if (!verifie_dossier(taille[i])){           // Grâce a la fonction "verifie_dossier" on vérifie si chaque taille existe bien dans les dossiers
+            if(mkdir(taille[i], 0755) != 0){        // Si il n'existe pas, on le crée et on vérifie que la création a fonctionné
+                printf("Erreur lors de la création du dossier %s", taille[i]);
+                return -1;
+            }         
         }
     }
 }
 
 //Convertion PPM
 
-int convertir_ppm(const char *nom){                                                                                // Fonction qui permet de transformer une image de n'importe quelle format en image.ppm, elle prend en paramatrère une chaîne de caractère qui correspond au nom de notre fichier (on ne veut pas la modifier donc on met const)
-    char *nouveau = malloc(strlen(nom) + 1);                                                                        // On crée une nouvelle chaîne de caractère qui va stocker en mémoire une copie du nom de l'image (on met le + 1 pour bien prendre en compte le "\0" qui est à la fin de la chaine de caractère)
-    if (nouveau == NULL){                                                                                           // On vérifie si nouveau a bien été allouer
+int convertir_ppm(const char *nom){                                                                                     // Fonction qui permet de transformer une image de n'importe quelle format en image.ppm, elle prend en paramatrère une chaîne de caractère qui correspond au nom de notre fichier (on ne veut pas la modifier donc on met const)
+    char *nouveau = malloc(strlen(nom) + 1);                                                                            // On crée une nouvelle chaîne de caractère qui va stocker en mémoire une copie du nom de l'image (on met le + 1 pour bien prendre en compte le "\0" qui est à la fin de la chaine de caractère)
+    if (nouveau == NULL){                                                                                               // On vérifie si nouveau a bien été allouer
         printf("Erreur lors de l'allocation de la mémoire\n");
-        return -1;                                                                                                     // si non alos on quitte la fonction 
+        return -1;                                                                                                      // si non alos on quitte la fonction 
     }
-    strcpy(nouveau, nom);                                                                                           // On copie le nom de l'image dans notre variable "nouveau"
+    strcpy(nouveau, nom);                                                                                               // On copie le nom de l'image dans notre variable "nouveau"
 
-    char *point = strrchr(nouveau, '.');                                                                            // on définie un pointeur qui va chercher dans notre variable "nouveau" quand il y a eu pour la dérnière fois un "."
-    if (point != NULL){                                                                                             // si il y a un point dans le nom de "nouveau"
-        *point = '\0';                                                                                              // on ajoute "\0" pour couper tout ce qu'il y a apres le point 
+    char *point = strrchr(nouveau, '.');                                                                                // on définie un pointeur qui va chercher dans notre variable "nouveau" quand il y a eu pour la dérnière fois un "."
+    if (point != NULL){                                                                                                 // si il y a un point dans le nom de "nouveau"
+        *point = '\0';                                                                                                  // on ajoute "\0" pour couper tout ce qu'il y a apres le point 
     }
 
-    char commande[250];                                                                                             // On définit une chaine de caractère "commande" qui va stocker la commande magick qui va être écrite dans le terminale 
-    snprintf(commande, sizeof commande, "magick IMAGE/BASE/%s -compress none IMAGE/BASE_PPM/%s.ppm", nom, nouveau);       // On écrit dans "commande" la commande magick qui va stocker notre nouvelle image PPM dans le dossier "BASE_PPM" et va s'assurer avec "-compress none" que c'est bien en P3 
+    char commande[1024];                                                                                                // On définit une chaine de caractère "commande" qui va stocker la commande magick qui va être écrite dans le terminale 
+    snprintf(commande, sizeof commande, "magick IMAGE/BASE/%s -compress none IMAGE/BASE_PPM/%s.ppm", nom, nouveau);     // On écrit dans "commande" la commande magick qui va stocker notre nouvelle image PPM dans le dossier "BASE_PPM" et va s'assurer avec "-compress none" que c'est bien en P3 
 
-    int res = system(commande);                                                                                     // execute dans le terminale la commande de notre chaine de caractère "commande", elle convertie donc le fichier en PPM
-    if (res != 0){                                                                                                  // On vérifie si l'image a bien été convertie 
-        printf("Erreur lors de la conversion de l'image %s\n", nom);                                                //si non on affiche un message d'erreur et on continue jusqu'au free(nouveau)
+    int res = system(commande);                                                                                         // execute dans le terminale la commande de notre chaine de caractère "commande", elle convertie donc le fichier en PPM
+    if (res != 0){                                                                                                      // On vérifie si l'image a bien été convertie 
+        printf("Erreur lors de la conversion de l'image %s\n", nom);                                                    //si non on affiche un message d'erreur et on continue jusqu'au free(nouveau)
         free(nouveau);
         return -1;
     }
 
     free(nouveau);                                                                                                  // Maintenantr qu'on a convertie notre image en PPM on peut libérer "nouveau"
-    return -1;
+    return 0;
 }
 
 //Ouverture, lecture  et allocation de mémoire pour les images en PPM
@@ -125,7 +131,7 @@ void sauter_commntaire(FILE *fichier){          // Fonction qui permet de sauter
 int lire_entete(FILE *fichier, struct image *img){                              // Fonctio qui permet de lire l'en-tête du fichier PPM et de ranger largeur, hauteur et range dans la structure image
     char magic[3];                                                              // On crée une chaîne de caractère de 3 éléments (2 caractères + '\0')
 
-    if (fscanf(fichier, "%s", magic) != 1){                                     // On vérifie que les 3 premiers éléments soient bien lu (normalement P3\0 devrait être lu), si rien n'est lu on arrete 
+    if (fscanf(fichier, "%2s", magic) != 1){                                    // On vérifie que les 2 premiers éléments soient bien lu (normalement P3 devrait être lu (le "\0" n'est pas pris en compte car on a fait %2s qui lit au maximum 2 éléments)), si rien n'est lu on arrete 
         return -1;                                                             
     }
     if (strcmp(magic, "P3") != 0){                                              // On compare magic a P3, si on magic est égal a P3 alors on passe à la suite 
@@ -233,29 +239,25 @@ void libere_image(struct image *img){           // Fonction qui permet de libere
 
 
 struct image *lire_image_ppm (char *nom) {
-    //On ouvre le fichier
-    FILE* fichier = ouverture_fichier_ppm(nom);
+    FILE* fichier = ouverture_fichier_ppm(nom);                     // On ouvre le fichier
     if (fichier == NULL) {
-        printf("Fichier NULL");
+        printf("Fichier NULL\n");
         return NULL;
     }
 
-    // on alloue la mémoire pour acceuilir l'image
-    struct image *img = malloc(sizeof(struct image));
+    struct image *img = malloc(sizeof(struct image));               // on alloue la mémoire pour acceuilir l'image
     
-    if (img== NULL) {
+    if (img == NULL) {
         printf("Allocation mémoire impossible");
         fclose(fichier);
         return NULL;
     }
 
-    //On initialise a NULL car si on trouve une erreur et que l'on free() un pointeur pas initialiser on aura une erreur.
-    img->rouge = NULL;
+    img->rouge = NULL;                                              // On initialise a NULL car si on trouve une erreur et que l'on free() un pointeur pas initialiser on aura une erreur.
     img->vert = NULL;
     img->bleu = NULL;
 
-    //on lit l'entete
-    if (lire_entete(fichier,img)==-1) {
+    if (lire_entete(fichier,img) == -1) {                           // on lit l'entete
         printf("Entete non valide");
         fclose(fichier);
         free(img);
@@ -264,8 +266,7 @@ struct image *lire_image_ppm (char *nom) {
 
     //lire_entete(fichier,img);
 
-    //on alloue la mémoire pour acceuilir l'image
-    if (allouer_memoire_image(img)==-1) {
+    if (allouer_memoire_image(img) == -1) {                         // on alloue la mémoire pour acceuilir l'image
         printf("Erreur allocation largeur et hauteur de l'image");
         fclose(fichier);
         libere_image(img);
@@ -274,8 +275,7 @@ struct image *lire_image_ppm (char *nom) {
 
     //allouer_memoire_image(img);
 
-    //on alloue chaque pixel de l'image
-    if (allouer_pixel(fichier,img)==-1) {
+    if (allouer_pixel(fichier,img) == -1) {                         // on alloue chaque pixel de l'image
         printf("Erreur allocation pixel de l'image");
         fclose(fichier);
         libere_image(img);
@@ -294,10 +294,9 @@ struct image *lire_image_ppm (char *nom) {
 
 int stockage_pixels_images_liste(){
 
+    
+    return 0;
 }
-
-
-// fonction qui calcule les moyennes de pixels
 
 void moyenne_images(struct image *img, int **rouge, int **vert, int **bleu) {
     long somme_rouge = 0;
@@ -318,8 +317,6 @@ void moyenne_images(struct image *img, int **rouge, int **vert, int **bleu) {
     int moyenne_bleu = somme_bleu / total_pixels;
 
 }
-
-
 
 int main(){
     cree_dossier();
