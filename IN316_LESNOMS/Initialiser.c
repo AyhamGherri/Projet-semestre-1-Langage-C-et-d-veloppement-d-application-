@@ -24,7 +24,7 @@ struct image {
     int** bleu;
 };
 
-// PENSER A TOUJOURS METTRE DES RETURN -1 POUR LES ERREURS
+// PENSER A TOUJOURS METTRE DES RETURN -1 POUR LES ERREURS (quand c'est des int, sinon quand c'est un void on fait juste return; et pour le reste on renvoie NULL)
 
 //Partie création de dossier
 
@@ -35,24 +35,24 @@ int verifie_dossier(const char *chemin){                        // Fonction qui 
 }
 
 
-void cree_dossier(){                                // Fonction qui permet de crée un dossier si celui ci n'existe pas
-    if (!verifie_dossier("IMAGE/BASE_PPM")){        // Utilise la fonction Verifie_dossier pour voir si le dossier "BASE_PPM" existe
-        if(mkdir("IMAGE/BASE_PPM", 0755) != 0){     // Si il n'existe pas, on le crée et on vérifie que la création a fonctionné
-            printf("Erreur lors de la création du dossier IMAGE/BASE_PPM\n");
+int cree_dossier(){                                 // Fonction qui permet de crée un dossier si celui ci n'existe pas
+    if (!verifie_dossier("IMAGES/BASE_PPM")){        // Utilise la fonction Verifie_dossier pour voir si le dossier "BASE_PPM" existe
+        if(mkdir("IMAGES/BASE_PPM", 0755) != 0){     // Si il n'existe pas, on le crée et on vérifie que la création a fonctionné
+            printf("Erreur lors de la création du dossier IMAGES/BASE_PPM\n");
             return -1;
         }               
     }
     
     char *taille[9]={                               // Crée un tableau contenant des chaînes de caractère pour les tailles que chaque image doivent faire
-        "IMAGE/BASE_PPM/1024x768",
-        "IMAGE/BASE_PPM/512x384",
-        "IMAGE/BASE_PPM/256x192",
-        "IMAGE/BASE_PPM/128x96",
-        "IMAGE/BASE_PPM/64x48",
-        "IMAGE/BASE_PPM/32x24",
-        "IMAGE/BASE_PPM/16x12",
-        "IMAGE/BASE_PPM/8x6",
-        "IMAGE/BASE_PPM/4x3"
+        "IMAGES/BASE_PPM/1024x768",
+        "IMAGES/BASE_PPM/512x384",
+        "IMAGES/BASE_PPM/256x192",
+        "IMAGES/BASE_PPM/128x96",
+        "IMAGES/BASE_PPM/64x48",
+        "IMAGES/BASE_PPM/32x24",
+        "IMAGES/BASE_PPM/16x12",
+        "IMAGES/BASE_PPM/8x6",
+        "IMAGES/BASE_PPM/4x3"
     };
 
     for (int i = 0 ; i < 9 ; i++ ){                 // Parcours chaque taille des images
@@ -63,6 +63,8 @@ void cree_dossier(){                                // Fonction qui permet de cr
             }         
         }
     }
+    
+    return 0;
 }
 
 //Convertion PPM
@@ -81,7 +83,7 @@ int convertir_ppm(const char *nom){                                             
     }
 
     char commande[1024];                                                                                                // On définit une chaine de caractère "commande" qui va stocker la commande magick qui va être écrite dans le terminale 
-    snprintf(commande, sizeof commande, "magick IMAGE/BASE/%s -compress none IMAGE/BASE_PPM/%s.ppm", nom, nouveau);     // On écrit dans "commande" la commande magick qui va stocker notre nouvelle image PPM dans le dossier "BASE_PPM" et va s'assurer avec "-compress none" que c'est bien en P3 
+    snprintf(commande, sizeof commande, "magick IMAGES/BASE/%s -compress none IMAGES/BASE_PPM/%s.ppm", nom, nouveau);     // On écrit dans "commande" la commande magick qui va stocker notre nouvelle image PPM dans le dossier "BASE_PPM" et va s'assurer avec "-compress none" que c'est bien en P3 
 
     int res = system(commande);                                                                                         // execute dans le terminale la commande de notre chaine de caractère "commande", elle convertie donc le fichier en PPM
     if (res != 0){                                                                                                      // On vérifie si l'image a bien été convertie 
@@ -318,10 +320,65 @@ void moyenne_images(struct image *img, int **rouge, int **vert, int **bleu) {
 
 }
 
+struct image *recadrer_image(struct image *img){                                    // Fonction qqui permet de recadrer un image en 4/3
+    if (img == NULL || img -> largeur < 4 || img -> hauteur < 3){                   // on vérifie qu'on a bien une image et que cette image n'est pas dasn un format inférieur que le 4/3
+        printf("Erreur l'image n'est pas dans le bon format\n");                    // si une des conditions n'est pas vérifier on affiche une erreur
+        return NULL;
+    }
+
+    int k_largeur = img -> largeur / 4;                                             // on calcul le coeff max de la largeur 
+    int k_hauteur = img -> hauteur / 3;                                             // on calcul le coeff max de la hauteur 
+    int k;                                                                          // on stock le plus petit coeff entre celui de la largeur et celui de la hauteur 
+
+    if (k_largeur < k_hauteur){                                                     // on vérifie quelle coeff est le plus petit entre le coeff max de la largeur et le coeff max de la hauteur 
+        k = k_largeur;                                                              // Si c'est le coeff max de la largeur, on stock dans k le coeff max de la largeur 
+    }
+    else {
+        k = k_hauteur;                                                              // sinon on stock dans k le coeff max de la hauteur 
+    }
+
+    int nouv_largeur = 4 * k;                                                       // On attribue la nouvelle largeur avec le plus petit coeff max entre la largeur et la hauteur pour obtenir un format qui correspond au format 4/3
+    int nouv_hauteur = 3 * k;                                                       // pareil avec la hauteur
+
+    int decalage_x = (img -> largeur - nouv_largeur) / 2;                           // On calcul le nombre de pixel a supprimer a gauche et a droite (la division par 2 nous permet d'avoir le nombre de pixel correspondant au nombre de pixel qu'on va supprimer a gauche et a droite, exemple si il y a un surplus de 8 pixels, 8/2 = 4, donc on supprime 4 pixels a gauche et 4 pixels a droite)
+    int decalage_y = (img -> hauteur - nouv_hauteur) / 2;                           // pareil avec les pixels en haut et bas
+
+    struct image *nouv = malloc(sizeof(struct image));                              // on alloue de la mémoire pour stocker notre nouvelle image
+    if (nouv == NULL){                                                              // On vérifie si l'allocation de la mémoire a bien fonctionner
+        printf("Erreur lors de la création de  la nouvelle image");
+        return NULL;
+    }
+    
+    nouv -> largeur = nouv_largeur;                                                 // On stock la largeur calcué dans la nouvelle image 
+    nouv -> hauteur = nouv_hauteur;                                                 // pareil avec la hauteur 
+    nouv -> range = img -> range;                                                   // on garde la valeur du range de l'ancienne image dans la nouvelle image 
+    nouv -> rouge = NULL;                                                           // on indique que la mémoir pour le rouge n'a pas été encore allouer
+    nouv -> vert = NULL;                                                            // pareil pour le vert
+    nouv -> bleu = NULL;                                                            // pareil pour le bleu
+
+    if (allouer_memoire_image(nouv) == -1){                                         // Avec la fonction allouer_memoire_image on alloue la mémoire de nos 3 couleurs (rouge, vert et bleu)
+        libere_image(nouv);                                                         // si l'allocation de la mémoire de l'image échoue, on libere la mémoire allouer
+        return NULL;                                                                // et on quitte la focntion
+    }
+
+    int i, j;
+    for (i = 0; i < nouv_hauteur; i++){                                             // On parcours les lignes de la nouvelle image 
+        for (j = 0; j < nouv_largeur; j++){                                         // pareil avec les colonnes 
+            nouv -> rouge[i][j] = img -> rouge[i + decalage_y][j + decalage_x];     // on copie la composante rouge correspondante a celle de l'image d'origine 
+            nouv -> vert[i][j] = img -> vert[i + decalage_y][j + decalage_x];       // pareil avec le vert
+            nouv -> bleu[i][j] = img -> bleu[i + decalage_y][j + decalage_x];       // pareil avec le bleu
+        }
+    }
+
+    return nouv;                                                                    // on renvoie la nouvelle image dans le format 4/3
+}
+
+
+
 int main(){
     cree_dossier();
 
-    DIR *dossier = opendir("IMAGE/BASE");
+    DIR *dossier = opendir("IMAGES/BASE");
     if (dossier == NULL) {
         printf("Erreur dans l'ouvertir du dossier\n");
         return -1;
