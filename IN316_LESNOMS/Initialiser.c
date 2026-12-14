@@ -24,7 +24,7 @@ struct image {
     int** bleu;
 };
 
-// PENSER A TOUJOURS METTRE DES RETURN -1 POUR LES ERREURS (quand c'est des int, sinon quand c'est un void on fait juste return; et pour le reste on renvoie NULL)
+// PENSER A TOUJOURS METTRE DES RETURN -1 POUR LES ERREURS (quand c'est des int, sinon quand c'est un void on fait juste "return;" et pour le reste on renvoie NULL)
 
 //Partie création de dossier
 
@@ -58,7 +58,7 @@ int cree_dossier(){                                 // Fonction qui permet de cr
     for (int i = 0 ; i < 9 ; i++ ){                 // Parcours chaque taille des images
         if (!verifie_dossier(taille[i])){           // Grâce a la fonction "verifie_dossier" on vérifie si chaque taille existe bien dans les dossiers
             if(mkdir(taille[i], 0755) != 0){        // Si il n'existe pas, on le crée et on vérifie que la création a fonctionné
-                printf("Erreur lors de la création du dossier %s", taille[i]);
+                printf("Erreur lors de la création du dossier %s\n", taille[i]);
                 return -1;
             }         
         }
@@ -157,16 +157,16 @@ int lire_entete(FILE *fichier, struct image *img){                              
 int allouer_pixel(FILE *fichier, struct image *img ) {
 
     if (fichier == NULL) {
-        printf("Erreur fichier");
+        printf("Erreur fichier\n");
         return -1;
     }
 
     if (img == NULL) {
-        printf("Erreur image");
+        printf("Erreur image\n");
         return -1;
     }
     if (img->rouge == NULL || img->vert == NULL || img->bleu == NULL) {
-        printf("Erreur, image non allouer");
+        printf("Erreur, image non allouer\n");
         return -1;
     }
     
@@ -186,7 +186,7 @@ int allouer_memoire_image(struct image *img){          // Fonction qui permet d'
         return -1;
     }
     if (img->hauteur == 0 || img->largeur == 0) {
-        printf("Dimension invalides");
+        printf("Dimension invalides\n");
         return -1;
     }
     //On alloue de la mémoire en hauteur et largeur pour chaque composante rgb 
@@ -250,7 +250,7 @@ struct image *lire_image_ppm (char *nom) {
     struct image *img = malloc(sizeof(struct image));               // on alloue la mémoire pour acceuilir l'image
     
     if (img == NULL) {
-        printf("Allocation mémoire impossible");
+        printf("Allocation mémoire impossible\n");
         fclose(fichier);
         return NULL;
     }
@@ -260,7 +260,7 @@ struct image *lire_image_ppm (char *nom) {
     img->bleu = NULL;
 
     if (lire_entete(fichier,img) == -1) {                           // on lit l'entete
-        printf("Entete non valide");
+        printf("Entete non valide\n");
         fclose(fichier);
         free(img);
         return NULL;
@@ -269,7 +269,7 @@ struct image *lire_image_ppm (char *nom) {
     //lire_entete(fichier,img);
 
     if (allouer_memoire_image(img) == -1) {                         // on alloue la mémoire pour acceuilir l'image
-        printf("Erreur allocation largeur et hauteur de l'image");
+        printf("Erreur allocation largeur et hauteur de l'image\n");
         fclose(fichier);
         libere_image(img);
         return NULL;
@@ -278,7 +278,7 @@ struct image *lire_image_ppm (char *nom) {
     //allouer_memoire_image(img);
 
     if (allouer_pixel(fichier,img) == -1) {                         // on alloue chaque pixel de l'image
-        printf("Erreur allocation pixel de l'image");
+        printf("Erreur allocation pixel de l'image\n");
         fclose(fichier);
         libere_image(img);
         return NULL;
@@ -345,7 +345,7 @@ struct image *recadrer_image(struct image *img){                                
 
     struct image *nouv = malloc(sizeof(struct image));                              // on alloue de la mémoire pour stocker notre nouvelle image
     if (nouv == NULL){                                                              // On vérifie si l'allocation de la mémoire a bien fonctionner
-        printf("Erreur lors de la création de  la nouvelle image");
+        printf("Erreur lors de la création de  la nouvelle image\n");
         return NULL;
     }
     
@@ -374,11 +374,45 @@ struct image *recadrer_image(struct image *img){                                
 }
 
 struct image *redimensionner_image(struct image *img){                          // Fonction qui permet de redimensionner une image pour quelle soit en format 1024x768
-    if (img == NULL || img -> largeur <= 0 | img -> hauteur <= 0){              // On vérifie qu'on a bien une image et quelle est dans les bonnes dimensions
-        printf("Erreur l'image est invalide");
+    if (img == NULL || img -> largeur <= 0 || img -> hauteur <= 0){             // On vérifie qu'on a bien une image et quelle est dans les bonnes dimensions
+        printf("Erreur l'image est invalide\n");                                // si une des conditions n'est pas vérifier on affiche une erreur
         return NULL;
     }
-    .......
+    
+    struct image *nouv = malloc(sizeof(struct image));                          // On alloue de la mémoire pour stocker une nouvelle image
+
+    if (nouv == NULL){                                                          // On vérifie que la mémoire a bien été allouer
+        printf("Erreur lors de la création de la nouvelle image\n");            // On affiche une erreur si l'allocation de la mémoire a échoué
+        return NULL;
+    }
+
+    nouv -> largeur = LARGEUR;                                                  // On attribue a 1024 (qui a été défini plus haut avec "#define LARGEUR 1024")
+    nouv -> hauteur = HAUTEUR;                                                  // pareil avec la hauteur
+    nouv -> range = img -> range;                                               // On indique qu'on conserve le range de l'image originale
+    nouv -> rouge = NULL;                                                       // On indique qu'on met a null pour l'instant car on alloura la mémoire plus tard
+    nouv -> vert = NULL;                                                        // pareil pour le vert 
+    nouv -> bleu = NULL;                                                        // pareil pour le bleu
+
+    if (allouer_memoire_image(nouv) == -1){                                     // On alloue de la mémoire pour nos 3 couleurs rouge, vert et bleu
+        libere_image(nouv);                                                     // si l'allocation échoue alors on libère la mémoire
+        return NULL;                                                            // et on quitte la fonction
+    }
+
+    int i, j;
+    int x_source, y_source;                                                     // on initialise les coordonnées x et y  
+
+    for (i = 0; i < nouv -> hauteur; i++){
+        y_source = i * img -> hauteur / nouv -> hauteur;                        // nous permet de savoir quelle pixel de l'image d'origine correspond au pixel de la nouvelle image (ligne)
+        for (j = 0; j < nouv -> largeur; j++){
+            x_source = j * img -> largeur / nouv -> largeur;                    // pareil mais cette fois sur les colonnes
+
+            nouv -> rouge[i][j] = img -> rouge[y_source][x_source];             // on copie la composante rouge correspondante a celle de l'image d'origine
+            nouv -> vert[i][j] = img -> vert[y_source][x_source];               // pareil pour le vert
+            nouv -> bleu[i][j] = img -> bleu[y_source][x_source];               // pareil pour le bleu
+        }
+    }
+
+    return nouv;
 }
 
 int main(){
