@@ -367,6 +367,13 @@ int ecrire_image_ppm(struct image *img, const char *nom){                       
     return 0;
 }
 
+struct image *reduire_image(struct image *img){                                 // Fonction qui va ()
+    if (img == NULL || img->largeur < 2 || img->hauteur < 2){
+        printf("Erreur : image invalide\n");
+        return NULL;
+    }
+}
+
 void moyenne_images(struct image *img, int **rouge, int **vert, int **bleu) {
     long somme_rouge = 0;
     long somme_vert = 0;
