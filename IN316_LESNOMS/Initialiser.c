@@ -26,24 +26,20 @@ struct image {
 
 // PENSER A TOUJOURS METTRE DES RETURN -1 POUR LES ERREURS (quand c'est des int, sinon quand c'est un void on fait juste "return;" et pour le reste on renvoie NULL)
 
-//Partie création de dossier
-
-
 int verifie_dossier(const char *chemin){                        // Fonction qui permet de vérifier si un dossier existe ou non
     struct stat info;                                           // Crée la variable "info" vide qui pourra stocker les informations d'un fichier
     return stat(chemin, &info) == 0 && S_ISDIR(info.st_mode);   // Récupère les données du fichier et les stocks dans "info" ET vérifie si il s'agit bien d'un dossier.
 }
 
 
-int cree_dossier(){                                 // Fonction qui permet de crée un dossier si celui ci n'existe pas
-    if (!verifie_dossier("IMAGES/BASE_PPM")){        // Utilise la fonction Verifie_dossier pour voir si le dossier "BASE_PPM" existe
-        if(mkdir("IMAGES/BASE_PPM", 0755) != 0){     // Si il n'existe pas, on le crée et on vérifie que la création a fonctionné
+int cree_dossier(){                                                                 // Fonction qui permet de crée un dossier si celui ci n'existe pas
+    if (!verifie_dossier("IMAGES/BASE_PPM")){                                       // Utilise la fonction Verifie_dossier pour voir si le dossier "BASE_PPM" existe
+        if(mkdir("IMAGES/BASE_PPM", 0755) != 0){                                    // Si il n'existe pas, on le crée et on vérifie que la création a fonctionné
             printf("Erreur lors de la création du dossier IMAGES/BASE_PPM\n");
             return -1;
         }               
     }
-    
-    char *taille[9]={                               // Crée un tableau contenant des chaînes de caractère pour les tailles que chaque image doivent faire
+    char *taille[9]={                                                               // Crée un tableau contenant des chaînes de caractère pour les tailles que chaque image doivent faire
         "IMAGES/BASE_PPM/1024x768",
         "IMAGES/BASE_PPM/512x384",
         "IMAGES/BASE_PPM/256x192",
@@ -54,20 +50,16 @@ int cree_dossier(){                                 // Fonction qui permet de cr
         "IMAGES/BASE_PPM/8x6",
         "IMAGES/BASE_PPM/4x3"
     };
-
-    for (int i = 0 ; i < 9 ; i++ ){                 // Parcours chaque taille des images
-        if (!verifie_dossier(taille[i])){           // Grâce a la fonction "verifie_dossier" on vérifie si chaque taille existe bien dans les dossiers
-            if(mkdir(taille[i], 0755) != 0){        // Si il n'existe pas, on le crée et on vérifie que la création a fonctionné
+    for (int i = 0 ; i < 9 ; i++ ){                                                 // Parcours chaque taille des images
+        if (!verifie_dossier(taille[i])){                                           // Grâce a la fonction "verifie_dossier" on vérifie si chaque taille existe bien dans les dossiers
+            if(mkdir(taille[i], 0755) != 0){                                        // Si il n'existe pas, on le crée et on vérifie que la création a fonctionné
                 printf("Erreur lors de la création du dossier %s\n", taille[i]);
                 return -1;
             }         
         }
     }
-    
     return 0;
 }
-
-//Convertion PPM
 
 int convertir_ppm(const char *nom){                                                                                     // Fonction qui permet de transformer une image de n'importe quelle format en image.ppm, elle prend en paramatrère une chaîne de caractère qui correspond au nom de notre fichier (on ne veut pas la modifier donc on met const)
     char *nouveau = malloc(strlen(nom) + 1);                                                                            // On crée une nouvelle chaîne de caractère qui va stocker en mémoire une copie du nom de l'image (on met le + 1 pour bien prendre en compte le "\0" qui est à la fin de la chaine de caractère)
@@ -83,7 +75,7 @@ int convertir_ppm(const char *nom){                                             
     }
 
     char commande[1024];                                                                                                // On définit une chaine de caractère "commande" qui va stocker la commande magick qui va être écrite dans le terminale 
-    snprintf(commande, sizeof commande, "magick IMAGES/BASE/%s -compress none IMAGES/BASE_PPM/%s.ppm", nom, nouveau);     // On écrit dans "commande" la commande magick qui va stocker notre nouvelle image PPM dans le dossier "BASE_PPM" et va s'assurer avec "-compress none" que c'est bien en P3 
+    snprintf(commande, sizeof commande, "magick IMAGES/BASE/%s -compress none IMAGES/BASE_PPM/%s.ppm", nom, nouveau);   // On écrit dans "commande" la commande magick qui va stocker notre nouvelle image PPM dans le dossier "BASE_PPM" et va s'assurer avec "-compress none" que c'est bien en P3 
 
     int res = system(commande);                                                                                         // execute dans le terminale la commande de notre chaine de caractère "commande", elle convertie donc le fichier en PPM
     if (res != 0){                                                                                                      // On vérifie si l'image a bien été convertie 
@@ -92,25 +84,22 @@ int convertir_ppm(const char *nom){                                             
         return -1;
     }
 
-    free(nouveau);                                                                                                  // Maintenantr qu'on a convertie notre image en PPM on peut libérer "nouveau"
+    free(nouveau);                                                                                                      // Maintenant qu'on a convertie notre image en PPM on peut libérer "nouveau"
     return 0;
 }
 
-//Ouverture, lecture  et allocation de mémoire pour les images en PPM
-
-FILE *ouverture_fichier_ppm(const char *nom){                                          // Fonction qui permet de lire l'image qu'on vient de convertir en ppm
-    FILE *fichier = fopen(nom, "r");
-    if (fichier == NULL){
-        printf("Erreur lors de l'ouverture du fichier %s\n", nom);
+FILE *ouverture_fichier_ppm(const char *nom){                           // Fonction qui permet de lire l'image qu'on vient de convertir en ppm
+    FILE *fichier = fopen(nom, "r");                                    // On ouvre le fichier en mode lecture (read)
+    if (fichier == NULL){                                               // Si le fichier ne s'ouvre pas 
+        printf("Erreur lors de l'ouverture du fichier %s\n", nom);      // On affiche une erreur
         return NULL;
     }
-    return fichier;
+    return fichier;                                                     
 }
 
 void sauter_commntaire(FILE *fichier){          // Fonction qui permet de sauter les commentaires 
     while (1){                                  // On rentre dans une boucle pour vérifier chaque élément 
         int c = fgetc(fichier);                 // On définit une variable c qui lit le caractère
-
         if (c == EOF){                          // On vérifie si on est a la fin du fichier 
             return;                             // Si oui, on sort de la fonction
         }
@@ -132,7 +121,6 @@ void sauter_commntaire(FILE *fichier){          // Fonction qui permet de sauter
 
 int lire_entete(FILE *fichier, struct image *img){                              // Fonctio qui permet de lire l'en-tête du fichier PPM et de ranger largeur, hauteur et range dans la structure image
     char magic[3];                                                              // On crée une chaîne de caractère de 3 éléments (2 caractères + '\0')
-
     if (fscanf(fichier, "%2s", magic) != 1){                                    // On vérifie que les 2 premiers éléments soient bien lu (normalement P3 devrait être lu (le "\0" n'est pas pris en compte car on a fait %2s qui lit au maximum 2 éléments)), si rien n'est lu on arrete 
         return -1;                                                             
     }
@@ -140,27 +128,22 @@ int lire_entete(FILE *fichier, struct image *img){                              
         printf("Le fichier n'est pas au format PPM\n");
         return -1;
     }
-
     sauter_commntaire(fichier);                                                 // Si il y a un commentaire, on le saute 
     if (fscanf(fichier, "%d %d", &img -> largeur, &img -> hauteur) != 2){       // On lit la largeur et la hauteur 
         return -1;
     }
-
     sauter_commntaire(fichier);                                                 // Si il y a un commentaire, on le saute 
     if (fscanf(fichier, "%d", &img -> range) != 1){                             // On lit le range 
         return -1;
     }
-
     return 0;
 }
 
 int allouer_pixel(FILE *fichier, struct image *img ) {
-
     if (fichier == NULL) {
         printf("Erreur fichier\n");
         return -1;
     }
-
     if (img == NULL) {
         printf("Erreur image\n");
         return -1;
@@ -169,7 +152,6 @@ int allouer_pixel(FILE *fichier, struct image *img ) {
         printf("Erreur, image non allouer\n");
         return -1;
     }
-    
     for (int i = 0; i < img->hauteur; i++) {
         for (int k = 0; k < img->largeur; k++) {
             //On pourrait rajouter le une vérification que le fscanf est bien égale a 3 mais je pense que c'est inutiles car on considere que l'ouverture ppm c'est bien passer
@@ -180,7 +162,6 @@ int allouer_pixel(FILE *fichier, struct image *img ) {
 }
 
 int allouer_memoire_image(struct image *img){          // Fonction qui permet d'allouer de la mémoire 
-
     if (img == NULL){
         printf("Erreur lors de l'allocation de la mémoire\n");
         return -1;
@@ -190,7 +171,7 @@ int allouer_memoire_image(struct image *img){          // Fonction qui permet d'
         return -1;
     }
     //On alloue de la mémoire en hauteur et largeur pour chaque composante rgb 
-    
+
     img -> rouge = malloc(img -> hauteur * sizeof(int *)); 
     img -> vert = malloc(img -> hauteur * sizeof(int *)); 
     img -> bleu = malloc(img -> hauteur * sizeof(int *)); 
@@ -198,9 +179,7 @@ int allouer_memoire_image(struct image *img){          // Fonction qui permet d'
 
         return -1;
     }
-
     int i;
-
     for (i = 0; i < img -> hauteur; i++){
         img -> rouge[i] = malloc(img -> largeur * sizeof(int ));
         img -> vert[i] = malloc(img -> largeur * sizeof(int ));  
@@ -217,9 +196,7 @@ void libere_image(struct image *img){           // Fonction qui permet de libere
     if (img == NULL){
         return;
     }
-
     int i; 
-    
     for (i = 0; i < img -> hauteur; i++){
         if (img -> rouge != NULL){
             free(img -> rouge[i]);
@@ -231,11 +208,9 @@ void libere_image(struct image *img){           // Fonction qui permet de libere
             free(img -> bleu[i]);
         }
     }
-
     free(img -> rouge);
     free(img -> vert);
     free(img -> bleu);
-
     free(img);
 }
 
@@ -290,77 +265,39 @@ struct image *lire_image_ppm (char *nom) {
     return img;
 }
 
-
-
-// fonction de la question 3 (h) qui permet de stocker les 
-
-int stockage_pixels_images_liste(){
-
-    
-    return 0;
-}
-
-void moyenne_images(struct image *img, int **rouge, int **vert, int **bleu) {
-    long somme_rouge = 0;
-    long somme_vert = 0;
-    long somme_bleu = 0;
-
-    for (int i = 0; i < img->hauteur; i++) {
-        for (int j = 0; j < img->largeur; j++) {
-            somme_rouge += rouge[i][j]; //la somme des pixels
-            somme_vert += vert[i][j];
-            somme_bleu += bleu[i][j];
-        }
-    }
-
-    long total_pixels = img->largeur * img->hauteur; // Calcul du nombre total de pixels H x L
-    int moyenne_rouge = somme_rouge / total_pixels;
-    int moyenne_vert = somme_vert / total_pixels;
-    int moyenne_bleu = somme_bleu / total_pixels;
-
-}
-
 struct image *recadrer_image(struct image *img){                                    // Fonction qqui permet de recadrer un image en 4/3
     if (img == NULL || img -> largeur < 4 || img -> hauteur < 3){                   // on vérifie qu'on a bien une image et que cette image n'est pas dasn un format inférieur que le 4/3
         printf("Erreur l'image n'est pas dans le bon format\n");                    // si une des conditions n'est pas vérifier on affiche une erreur
         return NULL;
     }
-
     int k_largeur = img -> largeur / 4;                                             // on calcul le coeff max de la largeur 
     int k_hauteur = img -> hauteur / 3;                                             // on calcul le coeff max de la hauteur 
     int k;                                                                          // on stock le plus petit coeff entre celui de la largeur et celui de la hauteur 
-
     if (k_largeur < k_hauteur){                                                     // on vérifie quelle coeff est le plus petit entre le coeff max de la largeur et le coeff max de la hauteur 
         k = k_largeur;                                                              // Si c'est le coeff max de la largeur, on stock dans k le coeff max de la largeur 
     }
     else {
         k = k_hauteur;                                                              // sinon on stock dans k le coeff max de la hauteur 
     }
-
     int nouv_largeur = 4 * k;                                                       // On attribue la nouvelle largeur avec le plus petit coeff max entre la largeur et la hauteur pour obtenir un format qui correspond au format 4/3
     int nouv_hauteur = 3 * k;                                                       // pareil avec la hauteur
-
     int decalage_x = (img -> largeur - nouv_largeur) / 2;                           // On calcul le nombre de pixel a supprimer a gauche et a droite (la division par 2 nous permet d'avoir le nombre de pixel correspondant au nombre de pixel qu'on va supprimer a gauche et a droite, exemple si il y a un surplus de 8 pixels, 8/2 = 4, donc on supprime 4 pixels a gauche et 4 pixels a droite)
     int decalage_y = (img -> hauteur - nouv_hauteur) / 2;                           // pareil avec les pixels en haut et bas
-
     struct image *nouv = malloc(sizeof(struct image));                              // on alloue de la mémoire pour stocker notre nouvelle image
     if (nouv == NULL){                                                              // On vérifie si l'allocation de la mémoire a bien fonctionner
         printf("Erreur lors de la création de  la nouvelle image\n");
         return NULL;
     }
-    
     nouv -> largeur = nouv_largeur;                                                 // On stock la largeur calcué dans la nouvelle image 
     nouv -> hauteur = nouv_hauteur;                                                 // pareil avec la hauteur 
     nouv -> range = img -> range;                                                   // on garde la valeur du range de l'ancienne image dans la nouvelle image 
     nouv -> rouge = NULL;                                                           // on indique que la mémoir pour le rouge n'a pas été encore allouer
     nouv -> vert = NULL;                                                            // pareil pour le vert
     nouv -> bleu = NULL;                                                            // pareil pour le bleu
-
     if (allouer_memoire_image(nouv) == -1){                                         // Avec la fonction allouer_memoire_image on alloue la mémoire de nos 3 couleurs (rouge, vert et bleu)
         libere_image(nouv);                                                         // si l'allocation de la mémoire de l'image échoue, on libere la mémoire allouer
         return NULL;                                                                // et on quitte la focntion
     }
-
     int i, j;
     for (i = 0; i < nouv_hauteur; i++){                                             // On parcours les lignes de la nouvelle image 
         for (j = 0; j < nouv_largeur; j++){                                         // pareil avec les colonnes 
@@ -369,7 +306,6 @@ struct image *recadrer_image(struct image *img){                                
             nouv -> bleu[i][j] = img -> bleu[i + decalage_y][j + decalage_x];       // pareil avec le bleu
         }
     }
-
     return nouv;                                                                    // on renvoie la nouvelle image dans le format 4/3
 }
 
@@ -378,29 +314,23 @@ struct image *redimensionner_image(struct image *img){                          
         printf("Erreur l'image est invalide\n");                                // si une des conditions n'est pas vérifier on affiche une erreur
         return NULL;
     }
-    
     struct image *nouv = malloc(sizeof(struct image));                          // On alloue de la mémoire pour stocker une nouvelle image
-
     if (nouv == NULL){                                                          // On vérifie que la mémoire a bien été allouer
         printf("Erreur lors de la création de la nouvelle image\n");            // On affiche une erreur si l'allocation de la mémoire a échoué
         return NULL;
     }
-
     nouv -> largeur = LARGEUR;                                                  // On attribue a 1024 (qui a été défini plus haut avec "#define LARGEUR 1024")
     nouv -> hauteur = HAUTEUR;                                                  // pareil avec la hauteur
     nouv -> range = img -> range;                                               // On indique qu'on conserve le range de l'image originale
     nouv -> rouge = NULL;                                                       // On indique qu'on met a null pour l'instant car on alloura la mémoire plus tard
     nouv -> vert = NULL;                                                        // pareil pour le vert 
     nouv -> bleu = NULL;                                                        // pareil pour le bleu
-
     if (allouer_memoire_image(nouv) == -1){                                     // On alloue de la mémoire pour nos 3 couleurs rouge, vert et bleu
         libere_image(nouv);                                                     // si l'allocation échoue alors on libère la mémoire
         return NULL;                                                            // et on quitte la fonction
     }
-
     int i, j;
     int x_source, y_source;                                                     // on initialise les coordonnées x et y  
-
     for (i = 0; i < nouv -> hauteur; i++){
         y_source = i * img -> hauteur / nouv -> hauteur;                        // nous permet de savoir quelle pixel de l'image d'origine correspond au pixel de la nouvelle image (ligne)
         for (j = 0; j < nouv -> largeur; j++){
@@ -411,8 +341,54 @@ struct image *redimensionner_image(struct image *img){                          
             nouv -> bleu[i][j] = img -> bleu[y_source][x_source];               // pareil pour le bleu
         }
     }
-
     return nouv;
+}
+
+int ecrire_image_ppm(struct image *img, const char *nom){                                               // Fonction qui nous permet d'ecrire dans l'image qu'on a convertie en image.ppm 
+    if (img == NULL){                                                                                   // On vérifie que l'image c'est bien ouverte
+        printf("Erreur l'image n'est pas valide\n");                                                    // si elle ne s'est pas ouverte, on affihce une erreur
+        return -1; 
+    }   
+    FILE *fichier = fopen(nom, "w");                                                                    // On ouvre maintenant notre fichier en mode écriture (write)
+    if (fichier == NULL){                                                                               // On vérifie si le fichier s'est bien ouvert
+        printf("Erreur lors de la création du fichier %s\n", nom);                                      // si il ne s'est pas ouvert on affiche une erreur 
+        return -1;
+    }
+    fprintf(fichier, "P3\n");                                                                           // Maintenant qu'on s'est assuré que le fichier est bein ouvert, on écrit les informations qui sont dans l'image originale, ici P3 (pour confirmer qu'on est dans une image ppm)
+    fprintf(fichier, "%d %d\n", img -> largeur, img -> hauteur);                                        // on écrit la valeur de la hauteur et de la largeur 
+    fprintf(fichier, "%d\n", img -> range);                                                             // et du range
+    int i, j;                       
+    for (i = 0; i < img -> hauteur; i++){                                                               // parcours les lignes de l'image                    
+        for (j = 0; j < img -> largeur; j++){                                                           // parcours les colonnes de l'image
+            fprintf(fichier, "%d %d %d\n", img -> rouge[i][j], img -> vert[i][j], img -> bleu[i][j]);   // Avec une double boucle on écrit les composantes rouge, vert et bleu 
+        }
+    }
+    fclose(fichier);                                                                                    // après écriture on ferme le fichier
+    return 0;
+}
+
+void moyenne_images(struct image *img, int **rouge, int **vert, int **bleu) {
+    long somme_rouge = 0;
+    long somme_vert = 0;
+    long somme_bleu = 0;
+    for (int i = 0; i < img->hauteur; i++) {
+        for (int j = 0; j < img->largeur; j++) {
+            somme_rouge += rouge[i][j]; //la somme des pixels
+            somme_vert += vert[i][j];
+            somme_bleu += bleu[i][j];
+        }
+    }
+    long total_pixels = img->largeur * img->hauteur; // Calcul du nombre total de pixels H x L
+    int moyenne_rouge = somme_rouge / total_pixels;
+    int moyenne_vert = somme_vert / total_pixels;
+    int moyenne_bleu = somme_bleu / total_pixels;
+}
+
+
+int stockage_pixels_images_liste(){             // fonction de la question 3 (h) qui permet de stocker les 
+
+    
+    return 0;
 }
 
 int main(){
@@ -423,7 +399,6 @@ int main(){
         printf("Erreur dans l'ouvertir du dossier\n");
         return -1;
     }
-
     
     return 0;
 }
