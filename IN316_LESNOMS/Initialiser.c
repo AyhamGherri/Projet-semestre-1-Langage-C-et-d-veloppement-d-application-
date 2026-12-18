@@ -181,9 +181,9 @@ int allouer_memoire_image(struct image *img){          // Fonction qui permet d'
     }
     int i;
     for (i = 0; i < img -> hauteur; i++){
-        img -> rouge[i] = calloc(img -> largeur * sizeof(int ));
-        img -> vert[i] = calloc(img -> largeur * sizeof(int ));  
-        img -> bleu[i] = calloc(img -> largeur * sizeof(int ));
+        img -> rouge[i] = malloc(img -> largeur * sizeof(int ));
+        img -> vert[i] = malloc(img -> largeur * sizeof(int ));  
+        img -> bleu[i] = malloc(img -> largeur * sizeof(int ));
 
         if (img -> rouge[i] == NULL || img -> vert[i] == NULL || img -> bleu[i] == NULL) {
             return -1;
@@ -373,7 +373,7 @@ int moyenne_4_pixels(int **couleur, int i, int j){                              
     return (couleur[i][j] + couleur[i][j + 1] + couleur[i + 1][j] + couleur[i + 1][j + 1]) / 4;     // On additionner les 4 composantes d'une couleur (exemple : rouge) a leurs coordonées (i, j) puis on divise par 4 (cette formule nous est donnée dans le 2.3.1)
 }
 
-struct image *reduire_image(struct image *img){                                 // Fonction qui permet de diviser les dimensions d'une image par 2
+struct image *reduire_image(struct image *img){                                 // Fonction qui permet de diviser les dimensions d'une image par 2 
     if (img == NULL || img->largeur < 2 || img->hauteur < 2){                   // On vérifie que l'image existe et que ces dimensions sont valides
         printf("Erreur : image invalide\n");                                    // Si non on affiche une erreur
         return NULL;
@@ -404,29 +404,54 @@ struct image *reduire_image(struct image *img){                                 
     return nouv;                                                                // On renvoie l'image avec les dimensions qui sont divisé par 2
 }
 
-struct image *generer_image()
+struct image *generer_image(struct image *img, const char *nom){                                                        // Fonction qui permet de 
+    char chemin[1024];                                                                                                  // On crée une chaine de caractère pour stocker le chemin de l'image
+    while (img != NULL){                                                                                                // On crée une boucle qui continue tant que l'image existe
+        int n = snprintf(chemin, sizeof chemin, "IMAGES/BASE_PPM/%dx%d/%s.ppm",img -> largeur, img -> hauteur, nom);    // On initialise une variable n qui représente le nombre de caractères nécessaire pour écrire le chemin IMAGES/BASE_PPM........
+        if (n < 0 || n >= 1024 || ecrire_image_ppm(img, chemin) == -1){                                                 // On vérifie si notre variable n est nul ou négatif (aucun caractère ne s'est écrit), qu'elle est supérieur ou égale au nombre de caractère initialiser dans chemin ou que la fonction ecrire_image_ppm à échoué
+            libere_image(img);                                                                                          // Si une de ces conditions est vérifié on aura une erreur donc on libère l'image
+            return NULL;
+        }
+        if (img -> largeur == 4 && img -> hauteur == 3){                                                                // On vérifie si on a atteint 4/3
+            return img;                                                                                                 // si oui on renvoie l'image obtenue en 4/3
+        }
+        struct image *nouv = reduire_image(img);                                                                        // on crée une nouvelle image qui va etre diviser par 2 grace a la fonction reduire_image
+        libere_image(img);                                                                                              // on libère la mémoire de l'ancienne image 
+        img = nouv;                                                                                                     // la nouvelle image devient l'image a traiter 
+    }
+    return NULL;                                                                                                            
+}
 
-void moyenne_images(struct image *img, int **rouge, int **vert, int **bleu) {
+void moyenne_images(struct image *img, int *moyenne_rouge, int *moyenne_vert, int *moyenne_bleu) {
     long somme_rouge = 0;
     long somme_vert = 0;
     long somme_bleu = 0;
-    for (int i = 0; i < img->hauteur; i++) {
-        for (int j = 0; j < img->largeur; j++) {
-            somme_rouge += rouge[i][j]; //la somme des pixels
-            somme_vert += vert[i][j];
-            somme_bleu += bleu[i][j];
+    for (int i = 0; i < img -> hauteur; i++) {
+        for (int j = 0; j < img -> largeur; j++) {
+            somme_rouge += img -> rouge[i][j]; //la somme des pixels
+            somme_vert += img -> vert[i][j];
+            somme_bleu += img -> bleu[i][j];
         }
     }
-    long total_pixels = img->largeur * img->hauteur; // Calcul du nombre total de pixels H x L
-    int moyenne_rouge = somme_rouge / total_pixels;
-    int moyenne_vert = somme_vert / total_pixels;
-    int moyenne_bleu = somme_bleu / total_pixels;
+    long total_pixels = img -> largeur * img -> hauteur; // Calcul du nombre total de pixels H x L
+    *moyenne_rouge = somme_rouge / total_pixels;
+    *moyenne_vert = somme_vert / total_pixels;
+    *moyenne_bleu = somme_bleu / total_pixels;
 }
 
 
-int stockage_pixels_images_liste(){             // fonction de la question 3 (h) qui permet de stocker les 
-
-    
+int stockage_pixels_images_liste(FILE *fichier, const char *nom, struct image *img){       
+    if (fichier == NULL || nom == NULL || img == NULL){                                     // On vérifie si le fichier, le nom et l'image existe 
+        return -1;                                                                          
+    }
+    if (img->largeur != 4 || img->hauteur != 3){                                            // On vérifie que l'image possède bien les dimensions 4/3
+        return -1;
+    }
+    int r, v, b;                                                                            // On initialise r, v et b qui vont stocker les moyennes des composantes rouge, vert et bleu
+    moyenne_images(img, &r, &v, &b);                                                        // On calcul la moyenne de nos 3 composantes 
+    if (fprintf(fichier, "%s %d %d %d\n", nom, r, v, b) < 0){                               // On écrit le nom de l'image ainsi que la moyenne des 3 composantes
+        return -1;                                                                          // Si l'écriture échoue, on quitte la fonction
+    }
     return 0;
 }
 
