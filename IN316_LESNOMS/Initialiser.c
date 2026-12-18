@@ -139,7 +139,7 @@ int lire_entete(FILE *fichier, struct image *img){                              
     return 0;
 }
 
-int allouer_pixel(FILE *fichier, struct image *img ) {
+int lire_pixel(FILE *fichier, struct image *img ) {
     if (fichier == NULL) {
         printf("Erreur fichier\n");
         return -1;
@@ -166,24 +166,24 @@ int allouer_memoire_image(struct image *img){          // Fonction qui permet d'
         printf("Erreur lors de l'allocation de la mémoire\n");
         return -1;
     }
-    if (img->hauteur == 0 || img->largeur == 0) {
+    if (img -> hauteur <= 0 || img -> largeur <= 0) {
         printf("Dimension invalides\n");
         return -1;
     }
     //On alloue de la mémoire en hauteur et largeur pour chaque composante rgb 
 
-    img -> rouge = malloc(img -> hauteur * sizeof(int *)); 
-    img -> vert = malloc(img -> hauteur * sizeof(int *)); 
-    img -> bleu = malloc(img -> hauteur * sizeof(int *)); 
+    img -> rouge = calloc(img -> hauteur, sizeof(int *)); 
+    img -> vert = calloc(img -> hauteur, sizeof(int *)); 
+    img -> bleu = calloc(img -> hauteur, sizeof(int *)); 
     if (img -> rouge == NULL || img -> vert == NULL || img -> bleu == NULL) {
 
         return -1;
     }
     int i;
     for (i = 0; i < img -> hauteur; i++){
-        img -> rouge[i] = malloc(img -> largeur * sizeof(int ));
-        img -> vert[i] = malloc(img -> largeur * sizeof(int ));  
-        img -> bleu[i] = malloc(img -> largeur * sizeof(int ));
+        img -> rouge[i] = calloc(img -> largeur * sizeof(int ));
+        img -> vert[i] = calloc(img -> largeur * sizeof(int ));  
+        img -> bleu[i] = calloc(img -> largeur * sizeof(int ));
 
         if (img -> rouge[i] == NULL || img -> vert[i] == NULL || img -> bleu[i] == NULL) {
             return -1;
@@ -252,14 +252,14 @@ struct image *lire_image_ppm (char *nom) {
 
     //allouer_memoire_image(img);
 
-    if (allouer_pixel(fichier,img) == -1) {                         // on alloue chaque pixel de l'image
+    if (lire_pixel(fichier,img) == -1) {                         // on alloue chaque pixel de l'image
         printf("Erreur allocation pixel de l'image\n");
         fclose(fichier);
         libere_image(img);
         return NULL;
     }
 
-    //allouer_pixel(fichier,img);
+    //lire_pixel(fichier,img);
 
     fclose(fichier);
     return img;
@@ -367,12 +367,44 @@ int ecrire_image_ppm(struct image *img, const char *nom){                       
     return 0;
 }
 
-struct image *reduire_image(struct image *img){                                 // Fonction qui va ()
-    if (img == NULL || img->largeur < 2 || img->hauteur < 2){
-        printf("Erreur : image invalide\n");
+int moyenne_4_pixels(int **couleur, int i, int j){                                                  // Fonction qui permet de calculer la valeur des nouvelles composante de notre image qui va étre recadrer depuis l'image origninale
+    i = 2 * i;                                                                                      // On multiplie i par 2 pour se déplacer de 2 lignes en 2 lignes dans l'image originale
+    j = 2 * j;                                                                                      // pareil pour j 
+    return (couleur[i][j] + couleur[i][j + 1] + couleur[i + 1][j] + couleur[i + 1][j + 1]) / 4;     // On additionner les 4 composantes d'une couleur (exemple : rouge) a leurs coordonées (i, j) puis on divise par 4 (cette formule nous est donnée dans le 2.3.1)
+}
+
+struct image *reduire_image(struct image *img){                                 // Fonction qui permet de diviser les dimensions d'une image par 2
+    if (img == NULL || img->largeur < 2 || img->hauteur < 2){                   // On vérifie que l'image existe et que ces dimensions sont valides
+        printf("Erreur : image invalide\n");                                    // Si non on affiche une erreur
         return NULL;
     }
+    struct image *nouv = malloc(sizeof(struct image));                          // On alloue de la mémoire pour la nouvelle image 
+    if (nouv == NULL){                                                          // On vérifie que l'allocation a bien fonction 
+        printf("Erreur lors de la creation de la nouvelle image\n");            // Si non on affiche une erreur
+        return NULL;
+    }
+    nouv -> largeur = img -> largeur / 2;                                       // On divise par 2 la largeur de l'image
+    nouv -> hauteur = img -> hauteur / 2;                                       // pareil pour la hauteur 
+    nouv -> range = img -> range;                                               // on garde le range de l'image originale 
+    nouv -> rouge = NULL;                                                       // On indique qu'on alloue pas de mémoire pour la composante rouge 
+    nouv -> vert = NULL;                                                        // pareil pour la composante vert 
+    nouv -> bleu = NULL;                                                        // pareil pour la composante bleu
+    if (allouer_memoire_image(nouv) == -1){                                     // On alloue de la mémoire pour les composantes 
+        libere_image(nouv);                                                     // Si l'allocation échoue alors on libère la mémoire allouer 
+        return NULL;
+    }
+    int i, j;                                                                   
+    for (i = 0; i < nouv -> hauteur; i++){                                      // on parcours les lignes de la nouvelle image                 
+        for (j = 0; j < nouv -> largeur; j++){                                  // on parcours les colonnes de la nouvelle image                       
+            nouv -> rouge[i][j] = moyenne_4_pixels(img -> rouge, i, j);         // on calcule la moyenne des 4 composantes rouge
+            nouv -> vert[i][j] = moyenne_4_pixels(img -> vert, i, j);           // pareil avec le vert
+            nouv -> bleu[i][j] = moyenne_4_pixels(img -> bleu, i, j);           // pareil avec le bleu
+        }
+    }
+    return nouv;                                                                // On renvoie l'image avec les dimensions qui sont divisé par 2
 }
+
+struct image *generer_image()
 
 void moyenne_images(struct image *img, int **rouge, int **vert, int **bleu) {
     long somme_rouge = 0;
