@@ -97,7 +97,7 @@ FILE *ouverture_fichier_ppm(const char *nom){                           // Fonct
     return fichier;                                                     
 }
 
-void sauter_commntaire(FILE *fichier){          // Fonction qui permet de sauter les commentaires 
+void sauter_commentaire(FILE *fichier){         // Fonction qui permet de sauter les commentaires 
     while (1){                                  // On rentre dans une boucle pour vérifier chaque élément 
         int c = fgetc(fichier);                 // On définit une variable c qui lit le caractère
         if (c == EOF){                          // On vérifie si on est a la fin du fichier 
@@ -155,7 +155,10 @@ int lire_pixel(FILE *fichier, struct image *img ) {
     for (int i = 0; i < img->hauteur; i++) {
         for (int k = 0; k < img->largeur; k++) {
             //On pourrait rajouter le une vérification que le fscanf est bien égale a 3 mais je pense que c'est inutiles car on considere que l'ouverture ppm c'est bien passer
-            fscanf( fichier, "%d %d %d", &img->rouge[i][k], &img->vert[i][k], &img->bleu[i][k]);
+            if(fscanf( fichier, "%d %d %d", &img->rouge[i][k], &img->vert[i][k], &img->bleu[i][k]) != 3){
+                printf("Erreur lors de la lecture des pixels\n");
+                return -1;
+            }
         }
     }
     return 0;
@@ -363,7 +366,11 @@ int ecrire_image_ppm(struct image *img, const char *nom){                       
             fprintf(fichier, "%d %d %d\n", img -> rouge[i][j], img -> vert[i][j], img -> bleu[i][j]);   // Avec une double boucle on écrit les composantes rouge, vert et bleu 
         }
     }
-    fclose(fichier);                                                                                    // après écriture on ferme le fichier
+    int erreur = ferror(fichier);                                                                       // On vérifie si une erreur c'est produite pendant l'écriture avant de fermer le fichier
+    if (fclose(fichier) != 0 || erreur != 0){                                                          // On ferme le fichier et on vérifie les erreurs après fermeture      
+        printf("Erreur lors de l'ecriture du fichier\n");                                               // Si il y a bien une erreur on previent qu'il y en a une 
+        return -1;
+    }                                                                              
     return 0;
 }
 
@@ -412,7 +419,7 @@ struct image *generer_image(struct image *img, const char *nom){                
             libere_image(img);                                                                                          // Si une de ces conditions est vérifié on aura une erreur donc on libère l'image
             return NULL;
         }
-        if (img -> largeur == 4 && img -> hauteur == 3){                                                                // On vérifie si on a atteint 4/3
+        if (img -> largeur == 4 && img -> hauteur == 3){                                                                // On vérifie si on a atteint les dimensions 4/3
             return img;                                                                                                 // si oui on renvoie l'image obtenue en 4/3
         }
         struct image *nouv = reduire_image(img);                                                                        // on crée une nouvelle image qui va etre diviser par 2 grace a la fonction reduire_image
