@@ -463,12 +463,26 @@ int stockage_pixels_images_liste(FILE *fichier, const char *nom, struct image *i
 }
 
 int main(){
-    cree_dossier();
+    if (cree_dossier()==-1) {
+        printf("Erreur dans la creation de dossier/fichier");
+        return -1;
+    }
 
     DIR *dossier = opendir("IMAGES/BASE");
     if (dossier == NULL) {
         printf("Erreur dans l'ouvertir du dossier\n");
         return -1;
+    }
+    int nb_image_max=10 //pour le debut
+    int nb_image=0
+    struct image **tb_img  = malloc(sizeof(*image) * nb_image_max)
+    
+    if (tb_imag==NULL) {
+        closedir(dossier);
+        return -1;
+    }
+    while (readdir(dossier)!=NULL) {
+        
     }
     
     return 0;
