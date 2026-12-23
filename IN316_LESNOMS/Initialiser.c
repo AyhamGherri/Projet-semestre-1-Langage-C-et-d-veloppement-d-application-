@@ -463,51 +463,37 @@ int stockage_pixels_images_liste(FILE *fichier, const char *nom, struct image *i
 }
 
 int main(){
-    if (cree_dossier()==-1) {
+    if (cree_dossier()==-1) {                                                               // Cree les dossier qui stocke les images jpeg
         printf("Erreur dans la creation de dossier/fichier");
         return -1;
     }
 
-    DIR *dossier = opendir("IMAGES/BASE");
+    DIR *dossier = opendir("IMAGES/BASE");                                                  // Ouvre le dossier avec les images jpeg
     if (dossier == NULL) {
         printf("Erreur dans l'ouvertir du dossier\n");
         return -1;
     }
-    int nb_image_max=10 //pour le debut
+    int nb_image_max=10 //pour le debut                                                     // On définit le nombre d'image max(il faut faire une fonction qui augmente ce nombre si le tableau est plein)
     int nb_image=0
-    struct image **tb_img  = malloc(sizeof(*image) * nb_image_max)
+    struct image **tb_img  = malloc(sizeof(*image) * nb_image_max)                          // On définit le tableau d'image qui permet de stocker en mémoire toutes les images grace a un pointeur de pointeur
     
     if (tb_imag==NULL) {
         closedir(dossier);
         return -1;
     }
-    struct dirent *fichier
+    struct dirent *fichier;                                                                 // On ouvre le fichier du dossier
 
-    while (readdir(dossier)!=NULL) {
-        if (strcmp(fichier->d_name, ".") == 0 ||strcmp(fichier->d_name, "..") == 0) {
+    while (readdir(dossier)!=NULL) {                                                        // On parcours chaque fichier du dossier
+        if (strcmp(fichier->d_name, ".") == 0 ||strcmp(fichier->d_name, "..") == 0) {       // On skip le . et le .. contenue dans le dossier car en C les deux premier fichier du dossier sont toujours . et ..
             continue;
         }
-        if (convertir_ppm(fichier->d_name) == -1) {
+        if (convertir_ppm(fichier->d_name) == -1) {                                         // On convertir l'image en ppm + on change son nom en .ppm + on le place dans BASE_PPM
             continue;
         }
 
-        char nom[52];
+        struct image *img = lire_image_ppm(fichier->d_name);                                // On lit l'image que l'on vient de convertir en ppm
 
-        snprintf(nom, sizeof(nom), "%s", entree->d_name);
-
-        char *point=strrchr(nom,'.')
-
-        if (point!=NULL) {
-            *point='\0'
-        }
-        //a partir d'ici le fichier est convertit en ppm eet n'a plus le .jpg ou un autre truc 
-        //maintenant on va le mettre dans BASE_PPM
-        char chemin[800];
-        snprintf(chemin, sizeof(chemin), "IMAGE/BASE_PPM/%s.ppm", nom);
-
-        struct image *img = lire_image_ppm(chemin);
-        
-        tb_img[nb_image]=img;
+        tb_img[nb_image]=img;                                                               // On stocke cette image dans notre tableau 
         nb_image+=1;
     }
     closedir(dossier);
