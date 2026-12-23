@@ -481,9 +481,37 @@ int main(){
         closedir(dossier);
         return -1;
     }
+    struct dirent *fichier
+
     while (readdir(dossier)!=NULL) {
+        if (strcmp(fichier->d_name, ".") == 0 ||strcmp(fichier->d_name, "..") == 0) {
+            continue;
+        }
+        if (convertir_ppm(fichier->d_name) == -1) {
+            continue;
+        }
+
+        char nom[52];
+
+        snprintf(nom, sizeof(nom), "%s", entree->d_name);
+
+        char *point=strrchr(nom,'.')
+
+        if (point!=NULL) {
+            *point='\0'
+        }
+        //a partir d'ici le fichier est convertit en ppm eet n'a plus le .jpg ou un autre truc 
+        //maintenant on va le mettre dans BASE_PPM
+        char chemin[800];
+        snprintf(chemin, sizeof(chemin), "IMAGE/BASE_PPM/%s.ppm", nom);
+
+        struct image *img = lire_image_ppm(chemin);
         
+        tb_img[nb_image]=img;
+        nb_image+=1;
     }
-    
+    closedir(dossier);
+
     return 0;
+    
 }
