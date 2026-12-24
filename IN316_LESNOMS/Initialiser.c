@@ -494,6 +494,7 @@ int main(){
         }
 
         char chemin[1000];
+        
         snprintf(chemin,sizeof(chemin),"IMAGES/BASE_PPM/%s", nom);
 
         struct image *img = lire_image_ppm(chemin);                                // On lit l'image que l'on vient de convertir en ppm
