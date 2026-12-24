@@ -88,7 +88,7 @@ int convertir_ppm(const char *nom){                                             
     return 0;
 }
 
-FILE *ouverture_fichier_ppm(const char *nom){                           // Fonction qui permet de lire l'image qu'on vient de convertir en ppm
+FILE *ouverture_fichier(const char *nom){                           // Fonction qui permet de lire l'image qu'on vient de convertir en ppm
     FILE *fichier = fopen(nom, "r");                                    // On ouvre le fichier en mode lecture (read)
     if (fichier == NULL){                                               // Si le fichier ne s'ouvre pas 
         printf("Erreur lors de l'ouverture du fichier %s\n", nom);      // On affiche une erreur
@@ -219,7 +219,7 @@ void libere_image(struct image *img){           // Fonction qui permet de libere
 
 
 struct image *lire_image_ppm (char *nom) {
-    FILE* fichier = ouverture_fichier_ppm(nom);                     // On ouvre le fichier
+    FILE* fichier = ouverture_fichier(nom);                     // On ouvre le fichier
     if (fichier == NULL) {
         printf("Fichier NULL\n");
         return NULL;
@@ -469,9 +469,11 @@ int main(){
     }
 
     DIR *dossier = opendir("IMAGES/BASE");                                                  // Ouvre le dossier avec les images jpeg
+    
     if (dossier == NULL) {
         printf("Erreur dans l'ouvertir du dossier\n");
         return -1;
+    
     }
     int nb_image_max=10;//pour le debut                                                     // On définit le nombre d'image max(il faut faire une fonction qui augmente ce nombre si le tableau est plein)
     int nb_image=0;
@@ -483,7 +485,7 @@ int main(){
     }
     struct dirent *fichier;                                                                 // On ouvre le fichier du dossier
 
-    while (fichier = readdir(dossier)!=NULL) {                                                        // On parcours chaque fichier du dossier
+    while ((fichier = readdir(dossier))!=NULL) {                                                        // On parcours chaque fichier du dossier
         if (strcmp(fichier->d_name, ".") == 0 ||strcmp(fichier->d_name, "..") == 0) {       // On skip le . et le .. contenue dans le dossier car en C les deux premier fichier du dossier sont toujours . et ..
             continue;
         }
@@ -491,13 +493,33 @@ int main(){
             continue;
         }
 
-        struct image *img = lire_image_ppm(fichier->d_name);                                // On lit l'image que l'on vient de convertir en ppm
+        char chemin[1000];
+        snprintf(chemin,sizeof(chemin),"IMAGES/BASE_PPM/%s", nom);
+
+        struct image *img = lire_image_ppm(chemin);                                // On lit l'image que l'on vient de convertir en ppm
+        if (img == NULL) {
+            continue;
+        }
+
+        if (nb_image == nb_image_max) {
+            int inter = nb_image_max + 1000
+
+            struct image **tb_inter=realloc(tb_img, inter * sizeof(stuct image *));
+
+            tb_img=tb_inter;
+            tb_img=inter
+        }
 
         tb_img[nb_image]=img;                                                               // On stocke cette image dans notre tableau 
         nb_image+=1;
     }
     closedir(dossier);
+    // fin du main ou faut liberer chaque image
+    for (int i = 0; i < nb_image; i++) {
+        libere_image(tb_img[i]);
+    }
 
+    free(tb_img);
     return 0;
     
 }
