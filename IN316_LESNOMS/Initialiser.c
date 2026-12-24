@@ -473,17 +473,17 @@ int main(){
         printf("Erreur dans l'ouvertir du dossier\n");
         return -1;
     }
-    int nb_image_max=10 //pour le debut                                                     // On définit le nombre d'image max(il faut faire une fonction qui augmente ce nombre si le tableau est plein)
-    int nb_image=0
-    struct image **tb_img  = malloc(sizeof(*image) * nb_image_max)                          // On définit le tableau d'image qui permet de stocker en mémoire toutes les images grace a un pointeur de pointeur
+    int nb_image_max=10;//pour le debut                                                     // On définit le nombre d'image max(il faut faire une fonction qui augmente ce nombre si le tableau est plein)
+    int nb_image=0;
+    struct image **tb_img = malloc(nb_image_max * sizeof(struct image *));                       // On définit le tableau d'image qui permet de stocker en mémoire toutes les images grace a un pointeur de pointeur
     
-    if (tb_imag==NULL) {
+    if (tb_img==NULL) {
         closedir(dossier);
         return -1;
     }
     struct dirent *fichier;                                                                 // On ouvre le fichier du dossier
 
-    while (readdir(dossier)!=NULL) {                                                        // On parcours chaque fichier du dossier
+    while (fichier = readdir(dossier)!=NULL) {                                                        // On parcours chaque fichier du dossier
         if (strcmp(fichier->d_name, ".") == 0 ||strcmp(fichier->d_name, "..") == 0) {       // On skip le . et le .. contenue dans le dossier car en C les deux premier fichier du dossier sont toujours . et ..
             continue;
         }
