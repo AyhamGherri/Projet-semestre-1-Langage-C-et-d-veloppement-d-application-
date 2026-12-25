@@ -1,8 +1,9 @@
 run: Initialiser
 	./Initialiser
 
-main: Initialiser.c
-	gcc -Wall -o Initialiser Initialiser.c -lm
+Initialiser: Initialiser.c
+	gcc -Wall -std=c11 -o Initialiser Initialiser.c -lm
 
 clean:
 	rm -f Initialiser
+	
