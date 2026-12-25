@@ -128,11 +128,11 @@ int lire_entete(FILE *fichier, struct image *img){                              
         printf("Le fichier n'est pas au format PPM\n");
         return -1;
     }
-    sauter_commntaire(fichier);                                                 // Si il y a un commentaire, on le saute 
+    sauter_commentaire(fichier);                                                 // Si il y a un commentaire, on le saute 
     if (fscanf(fichier, "%d %d", &img -> largeur, &img -> hauteur) != 2){       // On lit la largeur et la hauteur 
         return -1;
     }
-    sauter_commntaire(fichier);                                                 // Si il y a un commentaire, on le saute 
+    sauter_commentaire(fichier);                                                 // Si il y a un commentaire, on le saute 
     if (fscanf(fichier, "%d", &img -> range) != 1){                             // On lit le range 
         return -1;
     }
@@ -494,8 +494,8 @@ int main(){
         }
 
         char chemin[1000];
-        
-        snprintf(chemin,sizeof(chemin),"IMAGES/BASE_PPM/%s", nom);
+
+        snprintf(chemin,sizeof(chemin),"IMAGES/BASE_PPM/%s",fichier->d_name);
 
         struct image *img = lire_image_ppm(chemin);                                // On lit l'image que l'on vient de convertir en ppm
         if (img == NULL) {
@@ -503,12 +503,12 @@ int main(){
         }
 
         if (nb_image == nb_image_max) {
-            int inter = nb_image_max + 1000
+            int inter = nb_image_max + 1000;
 
-            struct image **tb_inter=realloc(tb_img, inter * sizeof(stuct image *));
+            struct image **tb_inter=realloc(tb_img, inter * sizeof(struct image *));
 
             tb_img=tb_inter;
-            tb_img=inter
+            nb_image_max=inter;
         }
 
         tb_img[nb_image]=img;                                                               // On stocke cette image dans notre tableau 
