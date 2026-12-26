@@ -33,6 +33,18 @@ int verifie_dossier(const char *chemin){                        // Fonction qui 
 
 
 int cree_dossier(){                                                                 // Fonction qui permet de crée un dossier si celui ci n'existe pas
+    if (!verifie_dossier("IMAGES")){                                                // Utilise la fonction Verifie_dossier pour voir si le dossier "IMAGES" existe
+        if(mkdir("IMAGES", 0755) != 0){                                             // Si il n'existe pas, on le crée et on vérifie que la création a fonctionné
+            printf("Erreur lors de la création du dossier IMAGES\n");
+            return -1;
+        }  
+    }   
+    if (!verifie_dossier("IMAGES/BASE")){                                           // Utilise la fonction Verifie_dossier pour voir si le dossier "BASE" existe
+        if(mkdir("IMAGES/BASE", 0755) != 0){                                        // Si il n'existe pas, on le crée et on vérifie que la création a fonctionné
+            printf("Erreur lors de la création du dossier IMAGES/BASE\n");
+            return -1;
+        } 
+    }
     if (!verifie_dossier("IMAGES/BASE_PPM")){                                       // Utilise la fonction Verifie_dossier pour voir si le dossier "BASE_PPM" existe
         if(mkdir("IMAGES/BASE_PPM", 0755) != 0){                                    // Si il n'existe pas, on le crée et on vérifie que la création a fonctionné
             printf("Erreur lors de la création du dossier IMAGES/BASE_PPM\n");
