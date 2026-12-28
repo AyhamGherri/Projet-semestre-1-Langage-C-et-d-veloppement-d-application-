@@ -430,11 +430,11 @@ struct image *reduire_image(struct image *img){                                 
     return nouv;                                                                // On renvoie l'image avec les dimensions qui sont divisé par 2
 }
 
-struct image *generer_image(struct image *img, const char *nom){                                                        // Fonction qui permet de générer et enregistrer les neuf résolutions d'une image puis renvoie l'image finale en 4x3
-    char chemin[1024];                                                                                                  // On crée une chaine de caractère pour stocker le chemin de l'image
+struct image *generer_image(struct image *img, char *nom){                                                        // Fonction qui permet de générer et enregistrer les neuf résolutions d'une image puis renvoie l'image finale en 4x3
+    char chemin[1002];                                                                                                  // On crée une chaine de caractère pour stocker le chemin de l'image
     while (img != NULL){                                                                                                // On crée une boucle qui continue tant que l'image existe
         int n = snprintf(chemin, sizeof chemin, "IMAGES/BASE_PPM/%dx%d/%s.ppm",img -> largeur, img -> hauteur, nom);    // On initialise une variable n qui représente le nombre de caractères nécessaire pour écrire le chemin IMAGES/BASE_PPM........
-        if (n < 0 || n >= 1024 || ecrire_image_ppm(img, chemin) == -1){                                                 // On vérifie si la construction du chemin a échoué, si le chemin est trop long ou juste si l'ecriture a échoué
+        if (n < 0 || n >= 1002 || ecrire_image_ppm(img, chemin) == -1){                                                 // On vérifie si la construction du chemin a échoué, si le chemin est trop long ou juste si l'ecriture a échoué
             libere_image(img);                                                                                          // Si une de ces conditions est vérifié on aura une erreur donc on libère l'image
             return NULL;
         }
