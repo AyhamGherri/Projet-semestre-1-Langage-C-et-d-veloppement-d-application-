@@ -16,7 +16,7 @@ int choisir_image(pixel pix_4x3) {
 
     if (fichier == NULL) {
         perror("erreur de fopen");
-        return EXIT_FAILURE;
+        return -1;
     }
 
     int ecart_min = 1000;  //1000 suffit, car la somme ne peut pas dépasser 765 (255 * 3).
@@ -26,7 +26,7 @@ int choisir_image(pixel pix_4x3) {
     int ligne_lue = 0;
 
     //tant que fscanf lit bien 4 trucs (parce que j'aurais bien fait un for mais j'arrivais pas a récupérer le nb de lignes du fichier (ie la condition d'arrêt))
-    while(fscanf(fichier, "%s %d %d %d", nom, &rouge, &vert, &bleu) == 4) {
+    while(fscanf(fichier, "%299s %d %d %d", nom, &rouge, &vert, &bleu) == 4) {
         
         int ecart_rouge = abs(rouge - pix_4x3.r);
         int ecart_vert = abs(vert - pix_4x3.v);
@@ -108,7 +108,7 @@ char* fct_nom_image_choisie(int k, char nom[1000]) {  //renvoie un pointeur vers
     int tour = 0;
     int rouge, vert, bleu;
 
-    while(fscanf(fichier, "%s %d %d %d", nom, &rouge, &vert, &bleu) == 4) {
+    while(fscanf(fichier, "%299s %d %d %d", nom, &rouge, &vert, &bleu) == 4) {
         
         if (tour == k) {
             fclose(fichier);
@@ -161,38 +161,25 @@ pixel* construire_mosaique(int largeur_image, int hauteur_image, int num[256*256
             if (x == 0 && y < 16) {
                 printf("%d %s %s\n", num[(x/3)*256 + (y/4)], T_nom_image_choisie, chemin_image_choisie);
             }
-            
-            FILE* f_image_choisie = fopen(chemin_image_choisie, "r");
-            if (f_image_choisie == NULL) {
-                    perror("erreur de fopen");
 
-                    free(T_image_choisie);
-                    return NULL;  //la fct renvoie un pointeur : il faut renvoyer NULL pour que le type corresponde
-                }
-            
-
-            int largeur = 4;
-            int hauteur = 3;
-            int valeur_max;
-
-            fscanf(f_image_choisie, "P3 %d %d %d", &largeur, &hauteur, &valeur_max);  //on lit l'en-tête
-
-            struct image* img_choisie = lire_image_ppm(f_image_choisie);
-            pixel* T_pixels_lus = img_choisie->pixels;
+            struct image* img_choisie = lire_image_ppm(chemin_image_choisie);
+            if (img_choisie == NULL) {
+                free(T_image_choisie);
+                return NULL;
+            }
 
             int i, j;
 
             for(i=0; (i<3); i++) {       //boucles sur le bloc de 12 pixels    
                 for(j=0; (j<4); j++) {
 
-                    T_image_choisie[(x+i)*1024 + (y+j)] = T_pixels_lus[i*4 + j];
+                    T_image_choisie[(x+i)*1024 + (y+j)].r = img_choisie->rouge[i][j];
+                    T_image_choisie[(x+i)*1024 + (y+j)].v = img_choisie->vert[i][j];
+                    T_image_choisie[(x+i)*1024 + (y+j)].b = img_choisie->bleu[i][j];
                 }
             }
 
-            
-            fclose(f_image_choisie);  //(tjrs dans la boucle sur y)
-            free(img_choisie->pixels);
-            free(img_choisie);
+            libere_image(img_choisie);
         }
     }
 
@@ -246,24 +233,30 @@ parcours, puis construire_mosaique. Le fichier mosaique.c ne contient pas de mai
 
 int mosaique(char nom_image_reference[300], int num[256*256]) {
 
-    //ouverture :
     char chemin_1024x768[300];
     sprintf(chemin_1024x768, "IMAGES/BASE_PPM/1024x768/%s.ppm", nom_image_reference);
 
-    FILE *new_file2 = fopen(chemin_1024x768, "r");
-    if (new_file2 == NULL) {
-        perror("erreur de fopen");
+    struct image* img_ref = lire_image_ppm(chemin_1024x768);
+    if (img_ref == NULL) {
         return EXIT_FAILURE;
     }
 
-    //en-tête (tjrs dans l'objectif de deplacer le curseur) :
-    
-    int largeur_image, hauteur_image, valeur_max;
+    int largeur_image = 1024;
+    int hauteur_image = 768;
 
-    fscanf(new_file2, "P3 %d %d %d", &largeur_image, &hauteur_image, &valeur_max);
+    pixel* p = (pixel*)malloc((largeur_image * hauteur_image) * sizeof(pixel));
+    if (p == NULL) {
+        libere_image(img_ref);
+        return EXIT_FAILURE;
+    }
 
-    struct image* img_ref = lire_image_ppm(new_file2);
-    pixel* p = img_ref->pixels;
+    for (int i = 0; i < hauteur_image; i++) {
+        for (int j = 0; j < largeur_image; j++) {
+            p[i * largeur_image + j].r = img_ref->rouge[i][j];
+            p[i * largeur_image + j].v = img_ref->vert[i][j];
+            p[i * largeur_image + j].b = img_ref->bleu[i][j];
+        }
+    }
 
     parcours(p, num);
 
@@ -275,9 +268,8 @@ int mosaique(char nom_image_reference[300], int num[256*256]) {
 
     free(T_image_choisie);    //(au cas où j'ai vérfié et free(NULL) ne fait rien)
 
-    fclose(new_file2);
-    free(img_ref->pixels);
-    free(img_ref);
+    free(p);
+    libere_image(img_ref);
 
     return 0;
 }
