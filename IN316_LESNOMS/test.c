@@ -1,4 +1,8 @@
+
+#define main main_initialiser
 #include "Initialiser.c"
+#undef main
+
 // cree_dossier
 void test_verifie_dossier(){
     if (verifie_dossier("dossier_test")){
@@ -19,14 +23,14 @@ void test_cree_dossier(){
 }
 //convertir_ppm
 void test_convertir_ppm(){
-    char *a = NULL;
-    if ((a = convertir_ppm("../../dossier_test/photo.png")) != NULL){
+    char *a = convertir_ppm("../../dossier_test/photo.png");
+    if (a != NULL){
         printf("convertir_ppm marche bien\n");
     } 
-    if (a=convertir_ppm("../../dossier_test/photo.png") == NULL){
+    if (a == NULL){
         printf("convertir_ppm ne marche pas\n");
     }
-    free(nom);
+    free(a);
 }
 //ouvertur_fichier
 void test_ouverture_fichier(){
@@ -43,7 +47,7 @@ void test_ouverture_fichier(){
 void test_lire_pixel(){
     FILE *f = fopen("dossier_test/image_petit.ppm", "r");
     struct image *img = calloc(1, sizeof(struct image));
-
+    //Premier test pour une image valide
     if (f != NULL){
         lire_entete(f, img);
         allouer_memoire_image(img);
@@ -52,11 +56,23 @@ void test_lire_pixel(){
     if (lire_pixel(f, img) == 0){
         printf("lire_pixel marche bien\n");
     }
-    if (lire_pixel(f, img) == -1) {
-        printf("lire_pixel ne marche pas\n");
+    
+    else {
+        printf("Erreur pour lire_pixel");
     }
 
     libere_image(img);
+    //2eme test pour une image invalide
+    f = fopen("dossier_test/incomplet.ppm","r");
+    img = calloc(1,sizeof(struct image));
+
+    if (f != NULL) {
+        lire_entete(f,img);
+        allouer_memoire_image(img);
+    }
+    if (lire_pixel(f,img)==-1) {
+        printf("lire_pixel detecte bien les erreurs\n");
+    }
 }
 //alouer_mémoire_image
 void test_allouer_memoire_image(){
@@ -71,7 +87,7 @@ void test_allouer_memoire_image(){
     if (allouer_memoire_image(img) == 0){
         printf("allouer_memoire_image marche bien\n");
     }
-    else if (allouer_memoire_image(img) == -1){
+    else {
         printf("allouer_memoire_image ne marche pas\n");
     }
 
@@ -82,18 +98,17 @@ void test_allouer_memoire_image(){
 }
 //libere_image
 void test_libere_image(){
-    struct image *img = lire_image_ppm("dossier_test/image.ppm");
     //jsp comment faire je verrais + tard
 }
 //lire_image_ppm
 void test_lire_image_ppm(){
     struct image *img = lire_image_ppm("dossier_test/image.ppm");
     if ((img != NULL) && (img->largeur == 32) && (img->hauteur == 24) && (lire_image_ppm("dossier_test/p6.ppm")) == NULL && (lire_image_ppm("dossier_test/incomplet.ppm")) == NULL){
-        printf("lire_image_ppm marche bien\n");
+        printf("lire_image_ppm marche bien et detecte bien les erreurs de mauvaise entete et de mauvais format\n");
     }
     //ici on test pas chaque pixel puisque on a deja tester la fonction lire_pixel
     else {
-        printf("lire_image_ppm ne marche pas\n");
+        printf("lire_image_ppm ne marche pas car il n'a pas detecter les erreurs d'entete et de mauvais format\n");
     }
     libere_image(img);
 }
@@ -119,6 +134,12 @@ void test_reduire_image() {
 }
 void test_generer_image() {
     
+}
+void test_moyenne_images(){
+
+}
+void test_stockage_pixels_images_liste(){
+
 }
 int main(){
     //fichier initialiser.c

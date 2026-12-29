@@ -1,0 +1,13 @@
+CC = gcc
+CFLAGS = -Wall -Wextra
+
+lancer: programme_test
+	./programme_test
+
+programme_test: test.c Initialiser.c
+	$(CC) $(CFLAGS) test.c -o programme_test
+
+clean:
+	rm -f programme_test dossier_test/photo.ppm dossier_test/generee.ppm dossier_test/resultat*
+
+.PHONY: lancer clean

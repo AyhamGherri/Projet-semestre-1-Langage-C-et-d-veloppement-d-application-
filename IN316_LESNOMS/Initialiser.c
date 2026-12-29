@@ -1,5 +1,4 @@
-/* projet final */
-    
+
 /* Bibliothèques */
 #include "stdio.h"
 #include "stdlib.h"
@@ -172,7 +171,6 @@ int lire_pixel(FILE *fichier, struct image *img ) {
     for (int i = 0; i < img->hauteur; i++) {
         for (int k = 0; k < img->largeur; k++) {
             if(fscanf(fichier, "%d %d %d", &img->rouge[i][k], &img->vert[i][k], &img->bleu[i][k]) != 3){
-                printf("Erreur lors de la lecture des pixels\n");
                 return -1;
             }
         }
@@ -268,7 +266,7 @@ struct image *lire_image_ppm (char *nom) {
     }
 
     if (lire_pixel(fichier,img) == -1) {                                // On lit les pixels et on les stocke dans les matrices des composantes rouge, vert bleu
-        printf("Erreur allocation pixel de l'image\n");
+        printf("Erreur lors de la lecture des pixels de l'image\n");
         fclose(fichier);
         libere_image(img);
         return NULL;
