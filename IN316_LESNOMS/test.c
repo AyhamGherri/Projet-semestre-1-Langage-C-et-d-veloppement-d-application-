@@ -1,7 +1,8 @@
 
-#define main main_initialiser
-#include "Initialiser.c"
-#undef main
+#include <stdio.h>
+#include <stdlib.h>
+#include "initialiser.h"
+#include "mosaique.h"
 
 // cree_dossier
 void test_verifie_dossier(){

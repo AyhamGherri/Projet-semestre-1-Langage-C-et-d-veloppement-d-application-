@@ -52,6 +52,12 @@ int choisir_image(pixel pix_4x3) {
         ligne_lue += 1;
     }
 
+    if (ligne_lue == 0) {
+        fclose(fichier);
+        printf("pixels_images.listes n'a aucune ligne\n");
+        return -1;
+    }
+
     fclose(fichier);
 
     return image_la_plus_proche;
@@ -63,7 +69,7 @@ int choisir_image(pixel pix_4x3) {
 
 
 
-void parcours(pixel* p, int num[]) {
+int parcours(pixel* p, int num[]) {
     int x, y;
 
     for (x=0; (x < 768); x+=3) {  //grande boucle sur les lignes
@@ -84,8 +90,15 @@ void parcours(pixel* p, int num[]) {
 
             pixel pix_4x3 = moyenne_pixels(tab_pixel);
 
-            num[(x/3)*256 + (y/4)] = choisir_image(pix_4x3);  //x et y avancent de 3 et 4 sauts d'un coup
-                                                              // 1024/4 = 256 et 768/3 = 256 : le tab fait 256 lignes par 256 colonnes
+            int resultat = choisir_image(pix_4x3);
+
+            if (resultat == -1) {
+                printf(stderr,"Erreur dans le parcours dans mosaique.c\n");
+                return -1;
+            }
+            num[(x/3)*256 + (y/4)] = resultat
+            //x et y avancent de 3 et 4 sauts d'un coup
+             // 1024/4 = 256 et 768/3 = 256 : le tab fait 256 lignes par 256 colonnes
             /*Tab à une dimension : lecture ligne par ligne : la ligne 0 occupe les cases 0 à 255, la ligne 1 les cases 256 à 511, etc. 
             Pour atteindre la ligne r, il faut donc sauter r lignes complètes de 256 cases, soit r * 256. Ensuite on ajoute la colonne c, qui indique la position dans la ligne.*/ 
 
@@ -95,6 +108,7 @@ void parcours(pixel* p, int num[]) {
             }
         }
     }
+    return 0;
 }
 
 
@@ -206,6 +220,10 @@ pixel* construire_mosaique(int largeur_image, int hauteur_image, int num[256*256
 //fct int qui retourne 0 si ça a marché. Pas void parce que j'ai mis un return EXIT FAILURE
 int ecrire_mosaique(pixel* T_image_choisie, int largeur_image, int hauteur_image) {
 
+    if (T_image_choisie == NULL || largeur_image <= || hauteur_image<=0) {
+        return EXIT_FAILURE;
+    }
+
     FILE* f_image_mosaique = fopen("IMAGES/mosaique.ppm", "w");
 
     if (f_image_mosaique == NULL) {
@@ -268,7 +286,11 @@ int mosaique(char nom_image_reference[300], int num[256*256]) {
         }
     }
 
-    parcours(p, num);
+    if (parcours(p, num) == -1) {
+        free(p);
+        libere_image(img_ref);
+        return EXIT_FAILURE;
+    }
 
     pixel* T_image_choisie = construire_mosaique(largeur_image, hauteur_image, num);
 
