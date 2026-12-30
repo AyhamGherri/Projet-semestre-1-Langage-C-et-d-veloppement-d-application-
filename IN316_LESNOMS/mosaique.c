@@ -286,10 +286,10 @@ int mosaique(char nom_image_reference[300], int num[256*256]) {
 
 #ifndef SANS_MAIN
 int main(int argc, char *argv[]) {
-    static int num[256*256];
+    int num[256*256];
     if (argc != 2) {
-        printf("Usage : ./mosaique nom_image\n");
-        return 1;
+        printf("faire: ./mosaique nom_image\n");
+        return -1;
     }
     return mosaique(argv[1], num);
 }
