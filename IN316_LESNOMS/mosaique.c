@@ -93,10 +93,10 @@ int parcours(pixel* p, int num[]) {
             int resultat = choisir_image(pix_4x3);
 
             if (resultat == -1) {
-                printf(stderr,"Erreur dans le parcours dans mosaique.c\n");
+                printf("Erreur dans le parcours dans mosaique.c\n");
                 return -1;
             }
-            num[(x/3)*256 + (y/4)] = resultat
+            num[(x/3)*256 + (y/4)] = resultat;
             //x et y avancent de 3 et 4 sauts d'un coup
              // 1024/4 = 256 et 768/3 = 256 : le tab fait 256 lignes par 256 colonnes
             /*Tab à une dimension : lecture ligne par ligne : la ligne 0 occupe les cases 0 à 255, la ligne 1 les cases 256 à 511, etc. 
@@ -220,7 +220,7 @@ pixel* construire_mosaique(int largeur_image, int hauteur_image, int num[256*256
 //fct int qui retourne 0 si ça a marché. Pas void parce que j'ai mis un return EXIT FAILURE
 int ecrire_mosaique(pixel* T_image_choisie, int largeur_image, int hauteur_image) {
 
-    if (T_image_choisie == NULL || largeur_image <= || hauteur_image<=0) {
+    if (T_image_choisie == NULL || largeur_image <=0 || hauteur_image<=0) {
         return EXIT_FAILURE;
     }
 
