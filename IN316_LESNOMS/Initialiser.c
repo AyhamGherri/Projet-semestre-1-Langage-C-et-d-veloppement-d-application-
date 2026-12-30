@@ -467,7 +467,7 @@ int stockage_pixels_images_liste(FILE *fichier, const char *nom, struct image *i
     return 0;
 }
 
-#ifndef SANS_MAIN //A changer en termer de nom c pas mal moche
+#ifndef initialiser_sans_main //A changer en termer de nom c pas mal moche
 int main(){
     if (cree_dossier() == -1) {                                                                 // Cree les dossier qui stocke les images jpeg
         printf("Erreur dans la creation de dossier/fichier\n");
