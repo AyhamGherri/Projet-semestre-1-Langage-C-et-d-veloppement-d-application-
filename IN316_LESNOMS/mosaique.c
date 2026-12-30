@@ -1,9 +1,19 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "pixel.h" 
+#include "initialiser.h" 
+#include "mosaique.h"
 
-
-
+//fonction qui calcul la moyenne des 12 pixels de l'image 4x3
+pixel moyenne_pixels(pixel tab[12]) {
+    pixel m = {0, 0, 0};
+    for (int i = 0; i < 12; i++) {
+        m.r += tab[i].r;
+        m.v += tab[i].v;
+        m.b += tab[i].b;
+    }
+    m.r /= 12; m.v /= 12; m.b /= 12;
+    return m;
+}
 
 
 /*Choisir l'image la plus proche pour chaque morceau : 
@@ -273,3 +283,14 @@ int mosaique(char nom_image_reference[300], int num[256*256]) {
 
     return 0;
 }
+
+#ifndef SANS_MAIN
+int main(int argc, char *argv[]) {
+    static int num[256*256];
+    if (argc != 2) {
+        printf("Usage : ./mosaique nom_image\n");
+        return 1;
+    }
+    return mosaique(argv[1], num);
+}
+#endif

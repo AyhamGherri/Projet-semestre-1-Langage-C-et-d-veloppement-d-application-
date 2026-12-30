@@ -9,19 +9,7 @@
 #include "ctype.h"
 
 
-#define LARGEUR 1024
-#define HAUTEUR 768
-#define MAXVAL 255 // c'est la valeur max pour un pixel
-
-
-struct image {
-    int largeur, hauteur;
-    int range; 
-
-    int** rouge;
-    int** vert;
-    int** bleu;
-};
+#include "initialiser.h"
 
 // PENSER A TOUJOURS METTRE DES RETURN -1 POUR LES ERREURS (quand c'est des int, sinon quand c'est un void on fait juste "return;" et pour le reste on renvoie NULL)
 
@@ -479,6 +467,7 @@ int stockage_pixels_images_liste(FILE *fichier, const char *nom, struct image *i
     return 0;
 }
 
+#ifndef SANS_MAIN //A changer en termer de nom c pas mal moche
 int main(){
     if (cree_dossier() == -1) {                                                                 // Cree les dossier qui stocke les images jpeg
         printf("Erreur dans la creation de dossier/fichier\n");
@@ -629,3 +618,4 @@ int main(){
 
     return 0;
 }
+#endif
