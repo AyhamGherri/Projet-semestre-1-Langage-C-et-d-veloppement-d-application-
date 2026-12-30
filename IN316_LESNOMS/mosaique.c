@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "initialiser.h" 
 #include "mosaique.h"
 
@@ -260,6 +261,15 @@ le lit en mémoire avec lire_image_ppm, puis appelle parcours(p, num)*/
 parcours, puis construire_mosaique. Le fichier mosaique.c ne contient pas de main.*/
 
 int mosaique(char nom_image_reference[300], int num[256*256]) {
+
+    if (system("make initialiser && ./initialiser") != 0) {
+        return EXIT_FAILURE;
+    }
+
+    char *adresse_point = strrchr(nom_image_reference,'.');
+    if (adresse_point!= NULL) {
+        *adresse_point = '\0';
+    }
 
     char chemin_1024x768[300];
     sprintf(chemin_1024x768, "IMAGES/BASE_PPM/1024x768/%s.ppm", nom_image_reference);
