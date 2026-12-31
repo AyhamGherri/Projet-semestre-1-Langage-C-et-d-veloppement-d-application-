@@ -7,8 +7,6 @@
 #include "sys/types.h"
 #include "string.h"
 #include "ctype.h"
-
-
 #include "initialiser.h"
 
 // PENSER A TOUJOURS METTRE DES RETURN -1 POUR LES ERREURS (quand c'est des int, sinon quand c'est un void on fait juste "return;" et pour le reste on renvoie NULL)
