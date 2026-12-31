@@ -104,9 +104,9 @@ int parcours(pixel* p, int num[]) {
             Pour atteindre la ligne r, il faut donc sauter r lignes complètes de 256 cases, soit r * 256. Ensuite on ajoute la colonne c, qui indique la position dans la ligne.*/ 
 
 
-            if ((x==0) && (y<16)) {
-                printf("x : %d, y : %d, pix_4x3 : %d %d %d\n", x, y, pix_4x3.r, pix_4x3.v, pix_4x3.b); //printf de vérif
-            }
+            // if ((x==0) && (y<16)) {
+            //     printf("x : %d, y : %d, pix_4x3 : %d %d %d\n", x, y, pix_4x3.r, pix_4x3.v, pix_4x3.b); //printf de vérif
+            // }
         }
     }
     return 0;
