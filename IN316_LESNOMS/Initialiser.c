@@ -11,7 +11,7 @@
 
 // PENSER A TOUJOURS METTRE DES RETURN -1 POUR LES ERREURS (quand c'est des int, sinon quand c'est un void on fait juste "return;" et pour le reste on renvoie NULL)
 
-int verifie_dossier(const char *chemin){                        // Fonction qui permet de vérifier si un dossier existe ou non
+int verifie_dossier(char *chemin){                        // Fonction qui permet de vérifier si un dossier existe ou non
     struct stat info;                                           // Crée la variable "info" vide qui pourra stocker les informations d'un fichier
     return stat(chemin, &info) == 0 && S_ISDIR(info.st_mode);   // Récupère les données du fichier et les stocks dans "info" ET vérifie si il s'agit bien d'un dossier.
 }
@@ -58,7 +58,7 @@ int cree_dossier(){                                                             
     return 0;
 }
 
-char *convertir_ppm(const char *nom){                                                                                           // Fonction qui permet de transformer une image de n'importe quelle format en image.ppm, elle prend en paramatrère une chaîne de caractère qui correspond au nom de notre fichier (on ne veut pas la modifier donc on met const)
+char *convertir_ppm(char *nom){                                                                                           // Fonction qui permet de transformer une image de n'importe quelle format en image.ppm, elle prend en paramatrère une chaîne de caractère qui correspond au nom de notre fichier (on ne veut pas la modifier donc on met const)
     char *nouveau = malloc(strlen(nom) + 1);                                                                                    // On crée une nouvelle chaîne de caractère qui va stocker en mémoire une copie du nom de l'image (on met le + 1 pour bien prendre en compte le "\0" qui est à la fin de la chaine de caractère)
     if (nouveau == NULL){                                                                                                       // On vérifie si nouveau a bien été allouer
         printf("Erreur lors de l'allocation de la mémoire\n");
@@ -90,7 +90,7 @@ char *convertir_ppm(const char *nom){                                           
     return nouveau;
 }
 
-FILE *ouverture_fichier(const char *nom){                           // Fonction qui permet de lire l'image qu'on vient de convertir en ppm
+FILE *ouverture_fichier(char *nom){                           // Fonction qui permet de lire l'image qu'on vient de convertir en ppm
     FILE *fichier = fopen(nom, "r");                                    // On ouvre le fichier en mode lecture (read)
     if (fichier == NULL){                                               // Si le fichier ne s'ouvre pas 
         printf("Erreur lors de l'ouverture du fichier %s\n", nom);      // On affiche une erreur
@@ -350,7 +350,7 @@ struct image *redimensionner_image(struct image *img){                          
     return nouv;
 }
 
-int ecrire_image_ppm(struct image *img, const char *nom){                                               // Fonction qui nous permet d'ecrire dans l'image qu'on a convertie en image.ppm 
+int ecrire_image_ppm(struct image *img, char *nom){                                               // Fonction qui nous permet d'ecrire dans l'image qu'on a convertie en image.ppm 
     if (img == NULL){                                                                                   // On vérifie que le pointage vers l'image est valide
         printf("Erreur l'image n'est pas valide\n");                                                    // si elle ne s'est pas ouverte, on affihce une erreur
         return -1; 
@@ -450,7 +450,7 @@ void moyenne_images(struct image *img, int *moyenne_rouge, int *moyenne_vert, in
 }
 
 
-int stockage_pixels_images_liste(FILE *fichier, const char *nom, struct image *img){       
+int stockage_pixels_images_liste(FILE *fichier, char *nom, struct image *img){       
     if (fichier == NULL || nom == NULL || img == NULL){                                     // On vérifie si le fichier, le nom et l'image existe 
         return -1;                                                                          
     }
